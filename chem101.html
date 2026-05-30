@@ -1,0 +1,2964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>ZENITH EMPIRE | CHM 101 | FUHAS Enugu</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Poppins:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+/* ═══════════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════════ */
+:root {
+  --green-900: #0D2818;
+  --green-800: #1B4332;
+  --green-700: #2D6A4F;
+  --green-600: #40916C;
+  --green-500: #52B788;
+  --gold:      #FFD700;
+  --gold-2:    #E6C200;
+  --gold-dim:  #B8960C;
+  --gold-soft: rgba(255,215,0,0.12);
+  --bg:        #080E0B;
+  --surface-1: #0F1C15;
+  --surface-2: #162210;
+  --surface-3: #1E2E1F;
+  --surface-4: #243227;
+  --border-1:  rgba(255,215,0,0.10);
+  --border-2:  rgba(255,215,0,0.22);
+  --border-3:  rgba(255,215,0,0.40);
+  --text-1:    #F2F5F0;
+  --text-2:    #B8CEC0;
+  --text-3:    #7A9E87;
+  --red:       #E63946;
+  --red-soft:  rgba(230,57,70,0.12);
+  --amber:     #F4A261;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.4);
+  --shadow-md: 0 6px 24px rgba(0,0,0,0.5);
+  --shadow-lg: 0 16px 48px rgba(0,0,0,0.6);
+  --transition: 0.25s ease;
+}
+
+/* ═══════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text-1);
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  position: fixed;
+  top: 0; left: 0;
+}
+body::after {
+  content:'';
+  position:fixed; inset:0;
+  background: radial-gradient(ellipse 80% 60% at 20% 10%, rgba(27,67,50,0.35) 0%, transparent 70%),
+              radial-gradient(ellipse 60% 50% at 80% 80%, rgba(13,40,24,0.4) 0%, transparent 70%);
+  pointer-events:none; z-index:0;
+}
+button { cursor:pointer; font-family:'Poppins',sans-serif; border:none; outline:none; }
+input  { font-family:'Poppins',sans-serif; outline:none; border:none; }
+a      { text-decoration:none; }
+
+/* ═══════════════════════════════════════════
+   SCREEN SYSTEM
+═══════════════════════════════════════════ */
+.screen {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+}
+.screen.active {
+  display: flex;
+}
+
+/* ═══════════════════════════════════════════
+   GLOBAL TOPBAR
+═══════════════════════════════════════════ */
+.g-topbar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  height: 60px;
+  background: linear-gradient(90deg, var(--green-900) 0%, rgba(27,67,50,0.85) 100%);
+  border-bottom: 1px solid var(--border-1);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 200;
+}
+.g-topbar-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.g-brand-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--gold);
+  letter-spacing: 2px;
+  line-height: 1;
+  text-shadow: 0 0 20px rgba(255,215,0,0.3);
+}
+.g-brand-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: var(--text-3);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.g-topbar-actions { display:flex; align-items:center; gap:10px; }
+.g-btn-back {
+  background: var(--surface-3);
+  border: 1px solid var(--border-1);
+  color: var(--text-2);
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 500;
+  transition: all var(--transition);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.g-btn-back:hover { border-color:var(--border-2); color:var(--gold); }
+.g-btn-logout {
+  background: transparent;
+  border: 1px solid rgba(230,57,70,0.35);
+  color: var(--red);
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 500;
+  transition: all var(--transition);
+}
+.g-btn-logout:hover { background:var(--red); color:#fff; border-color:var(--red); }
+
+/* ═══════════════════════════════════════════
+   SCROLL BODY (fills remaining height)
+═══════════════════════════════════════════ */
+.screen-body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 40px;
+}
+.screen-body.no-pad { padding-bottom: 0; }
+
+/* ═══════════════════════════════════════════
+   GLOBAL FOOTER
+═══════════════════════════════════════════ */
+.g-footer {
+  flex-shrink: 0;
+  text-align: center;
+  padding: 20px;
+  border-top: 1px solid var(--border-1);
+  background: var(--surface-1);
+}
+.g-footer p {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-3);
+  letter-spacing: 1px;
+}
+.g-footer strong { color: var(--gold-dim); }
+
+/* ═══════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════ */
+#toast {
+  position: fixed;
+  bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  background: var(--surface-3);
+  border: 1px solid var(--border-2);
+  color: var(--gold);
+  padding: 11px 22px;
+  border-radius: 50px;
+  font-size: 13px;
+  font-weight: 600;
+  z-index: 9999;
+  opacity: 0;
+  transition: all 0.3s ease;
+  pointer-events: none;
+  box-shadow: var(--shadow-md);
+  white-space: nowrap;
+}
+#toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* ═══════════════════════════════════════════
+   SCREEN 0 — AUTH
+═══════════════════════════════════════════ */
+#screen-auth {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+  gap: 32px;
+}
+.auth-hero { text-align:center; }
+.auth-lightning {
+  font-size: 40px;
+  line-height: 1;
+  margin-bottom: 12px;
+}
+.auth-logo-text {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(36px, 8vw, 60px);
+  font-weight: 900;
+  color: var(--gold);
+  letter-spacing: 4px;
+  line-height: 1;
+  text-shadow: 0 0 40px rgba(255,215,0,0.4), 0 0 80px rgba(255,215,0,0.15);
+}
+.auth-logo-text em { color:var(--text-1); font-style:normal; }
+.auth-tagline {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: var(--text-3);
+  text-transform: uppercase;
+  margin-top: 10px;
+}
+.auth-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  background: linear-gradient(135deg, var(--green-800), var(--green-700));
+  border: 1px solid var(--border-2);
+  border-radius: 50px;
+  padding: 7px 18px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--gold);
+  letter-spacing: 1.5px;
+}
+
+/* Auth Card */
+.auth-card {
+  background: var(--surface-1);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 420px;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg), 0 0 0 1px rgba(255,215,0,0.03);
+}
+.auth-tab-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--border-1);
+}
+.auth-tab-btn {
+  background: transparent;
+  padding: 14px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-3);
+  border-bottom: 2px solid transparent;
+  transition: all var(--transition);
+  position: relative;
+}
+.auth-tab-btn.active {
+  color: var(--gold);
+  border-bottom-color: var(--gold);
+  background: var(--gold-soft);
+}
+.auth-form-wrap { padding: 28px; }
+.auth-form { display:none; }
+.auth-form.active { display:flex; flex-direction:column; gap:16px; }
+
+.field-group { display:flex; flex-direction:column; gap:6px; }
+.field-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-3);
+  font-family: 'JetBrains Mono', monospace;
+}
+.field-input {
+  background: var(--surface-3);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-sm);
+  color: var(--text-1);
+  font-size: 14px;
+  padding: 12px 14px;
+  transition: all var(--transition);
+  width: 100%;
+}
+.field-input:focus { border-color:var(--border-3); background:var(--surface-4); box-shadow: 0 0 0 3px rgba(255,215,0,0.06); }
+.field-input::placeholder { color:var(--text-3); }
+
+.btn-primary-full {
+  width: 100%;
+  background: linear-gradient(135deg, var(--green-600), var(--green-700));
+  border: 1px solid var(--border-2);
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 13px;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition);
+  margin-top: 4px;
+}
+.btn-primary-full:hover {
+  background: linear-gradient(135deg, var(--green-700), var(--green-800));
+  border-color: var(--border-3);
+  box-shadow: 0 4px 20px rgba(255,215,0,0.2);
+  transform: translateY(-1px);
+}
+.btn-primary-full:active { transform:translateY(0); }
+
+.auth-link {
+  text-align: right;
+  font-size: 12px;
+  color: var(--text-3);
+  cursor: pointer;
+  transition: color var(--transition);
+}
+.auth-link:hover { color:var(--gold); }
+
+.auth-msg {
+  font-size: 13px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  display: none;
+  line-height: 1.5;
+}
+.auth-msg.err  { display:block; background:var(--red-soft); border:1px solid rgba(230,57,70,0.3); color:#ff8a93; }
+.auth-msg.ok   { display:block; background:rgba(82,183,136,0.1); border:1px solid rgba(82,183,136,0.3); color:var(--green-500); }
+
+/* ═══════════════════════════════════════════
+   SCREEN 1 — DASHBOARD
+═══════════════════════════════════════════ */
+.dash-hero {
+  background: linear-gradient(135deg, var(--surface-2) 0%, var(--surface-1) 100%);
+  border-bottom: 1px solid var(--border-1);
+  padding: 32px 24px;
+}
+.dash-welcome {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(22px, 4vw, 32px);
+  font-weight: 700;
+  color: var(--text-1);
+  line-height: 1.2;
+}
+.dash-welcome span { color: var(--gold); }
+.dash-subtitle {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-3);
+  letter-spacing: 1px;
+  margin-top: 6px;
+}
+.dash-quote {
+  margin-top: 20px;
+  background: var(--surface-3);
+  border-left: 3px solid var(--gold-dim);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 14px 18px;
+  max-width: 680px;
+}
+.dash-quote p {
+  font-size: 13px;
+  color: var(--text-2);
+  font-style: italic;
+  line-height: 1.6;
+}
+.dash-quote cite {
+  display: block;
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--gold-dim);
+  margin-top: 8px;
+  font-style: normal;
+}
+
+.dash-body { padding: 28px 24px; max-width: 1100px; margin: 0 auto; }
+
+/* Section label */
+.section-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.section-label-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-3);
+  font-weight: 700;
+}
+.section-label-line {
+  flex: 1;
+  height: 1px;
+  background: var(--border-1);
+}
+
+/* Progress Stats Row */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 36px;
+}
+.stat-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-md);
+  padding: 18px 16px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color var(--transition);
+}
+.stat-card::before {
+  content:'';
+  position:absolute; top:0; left:0; right:0; height:2px;
+  background: linear-gradient(90deg, var(--green-700), transparent);
+}
+.stat-card:hover { border-color:var(--border-2); }
+.stat-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--gold);
+  line-height: 1;
+}
+.stat-label {
+  font-size: 11px;
+  color: var(--text-3);
+  margin-top: 6px;
+  font-weight: 500;
+}
+.stat-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-3);
+  margin-top: 3px;
+}
+
+/* Nav Cards */
+.nav-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 36px;
+}
+.nav-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-lg);
+  padding: 28px 24px;
+  cursor: pointer;
+  transition: all var(--transition);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.nav-card::after {
+  content:'';
+  position:absolute; bottom:0; left:0; right:0; height:3px;
+  background: linear-gradient(90deg, var(--green-700), var(--gold-dim));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease;
+}
+.nav-card:hover { border-color:var(--border-2); transform:translateY(-4px); box-shadow:var(--shadow-md); }
+.nav-card:hover::after { transform:scaleX(1); }
+.nav-card-icon {
+  width: 48px; height: 48px;
+  background: var(--surface-4);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-md);
+  display: flex; align-items:center; justify-content:center;
+  font-size: 22px;
+}
+.nav-card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-1);
+}
+.nav-card-desc { font-size: 12px; color: var(--text-2); line-height: 1.6; }
+.nav-card-arrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--gold-dim);
+  margin-top: auto;
+  display: flex; align-items:center; gap:6px;
+}
+
+/* ═══════════════════════════════════════════
+   SCREEN SECTION HEADER (study, practice)
+═══════════════════════════════════════════ */
+.screen-section-hero {
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border-1);
+  padding: 24px 24px 20px;
+}
+.screen-section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-1);
+  margin-bottom: 4px;
+}
+.screen-section-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-3);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+/* ═══════════════════════════════════════════
+   TOPIC GRID (study & practice)
+═══════════════════════════════════════════ */
+.topics-grid-outer { padding: 24px; }
+.topics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+}
+.topic-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  cursor: pointer;
+  transition: all var(--transition);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.topic-card::before {
+  content:'';
+  position:absolute; top:0; left:0; bottom:0; width:3px;
+  background: var(--green-700);
+  transition: background var(--transition);
+}
+.topic-card:hover { border-color:var(--border-2); background:var(--surface-3); }
+.topic-card:hover::before { background:var(--gold); }
+.tc-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-3);
+  min-width: 28px;
+  flex-shrink: 0;
+}
+.tc-info { flex:1; min-width:0; }
+.tc-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-1);
+  line-height: 1.3;
+}
+.tc-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-3);
+  margin-top: 4px;
+}
+.tc-badge {
+  flex-shrink: 0;
+  background: rgba(82,183,136,0.15);
+  border: 1px solid rgba(82,183,136,0.3);
+  color: var(--green-500);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  padding: 3px 8px;
+  border-radius: 20px;
+}
+.tc-score-badge {
+  flex-shrink: 0;
+  background: var(--gold-soft);
+  border: 1px solid var(--border-2);
+  color: var(--gold);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+}
+
+/* ═══════════════════════════════════════════
+   TOPIC STUDY PAGE
+═══════════════════════════════════════════ */
+.topic-study-hero {
+  background: linear-gradient(135deg, var(--surface-2), var(--surface-3));
+  border-bottom: 1px solid var(--border-1);
+  padding: 24px;
+}
+.topic-study-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-3);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.topic-study-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(18px, 3vw, 26px);
+  font-weight: 700;
+  color: var(--text-1);
+  line-height: 1.25;
+}
+
+/* Tabs */
+.study-tab-row {
+  display: flex;
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--border-1);
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+.study-tab-row::-webkit-scrollbar { display:none; }
+.study-tab-btn {
+  flex-shrink: 0;
+  background: transparent;
+  padding: 14px 20px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--text-3);
+  border-bottom: 2px solid transparent;
+  transition: all var(--transition);
+  white-space: nowrap;
+  display: flex; align-items:center; gap:7px;
+}
+.study-tab-btn.active { color:var(--gold); border-bottom-color:var(--gold); background:var(--gold-soft); }
+.study-tab-btn:hover:not(.active) { color:var(--text-2); }
+
+.tab-panel { display:none; padding:24px; max-width:860px; margin:0 auto; }
+.tab-panel.active { display:block; }
+.tab-panel-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tab-panel-title::after { content:''; flex:1; height:1px; background:var(--border-1); }
+
+/* Key Point Cards */
+.kp-stack { display:flex; flex-direction:column; gap:10px; }
+.kp-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border-1);
+  border-left: 3px solid var(--gold);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  padding: 16px 20px;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  transition: border-color var(--transition);
+}
+.kp-card:hover { border-right-color:var(--border-2); border-top-color:var(--border-2); border-bottom-color:var(--border-2); }
+.kp-n {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px;
+  font-weight: 900;
+  color: var(--gold);
+  opacity: 0.35;
+  line-height: 1;
+  flex-shrink: 0;
+  min-width: 30px;
+}
+.kp-text { font-size: 13.5px; color: var(--text-1); line-height: 1.65; }
+
+/* Mistake Cards */
+.mistake-stack { display:flex; flex-direction:column; gap:10px; }
+.mistake-card {
+  background: var(--red-soft);
+  border: 1px solid rgba(230,57,70,0.20);
+  border-left: 3px solid var(--red);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  padding: 16px 20px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.mistake-x {
+  font-size: 16px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--red);
+  font-weight: 700;
+}
+.mistake-text { font-size: 13.5px; color: var(--text-1); line-height: 1.65; }
+
+/* Mnemonic Cards */
+.mnemonic-stack { display:flex; flex-direction:column; gap:16px; }
+.mnemonic-card {
+  background: var(--surface-2);
+  border: 1px solid rgba(82,183,136,0.20);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.mnemonic-card-header {
+  background: rgba(82,183,136,0.08);
+  border-bottom: 1px solid rgba(82,183,136,0.15);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mnemonic-card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--green-500);
+}
+.mnemonic-lines { padding: 16px 20px; display:flex; flex-direction:column; gap:6px; }
+.mnemonic-line {
+  background: var(--surface-3);
+  border-radius: var(--radius-sm);
+  padding: 9px 14px;
+  font-size: 13px;
+  color: var(--text-1);
+  border-left: 2px solid var(--green-600);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.mnemonic-line-key {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold);
+  flex-shrink: 0;
+}
+.mnemonic-note {
+  margin: 0 20px 16px;
+  background: rgba(255,215,0,0.05);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--text-2);
+  font-style: italic;
+  line-height: 1.6;
+}
+
+/* Trick Cards */
+.trick-stack { display:flex; flex-direction:column; gap:10px; }
+.trick-card {
+  background: var(--gold-soft);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  transition: border-color var(--transition);
+}
+.trick-card:hover { border-color:var(--border-2); }
+.trick-n {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--gold);
+  flex-shrink: 0;
+  min-width: 26px;
+  line-height: 1;
+  margin-top: 2px;
+}
+.trick-text { font-size: 13.5px; color: var(--text-1); line-height: 1.65; }
+
+/* Bottom nav bar */
+.topic-bottom-bar {
+  flex-shrink: 0;
+  background: var(--surface-1);
+  border-top: 1px solid var(--border-1);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.btn-nav-topic {
+  background: var(--surface-3);
+  border: 1px solid var(--border-1);
+  color: var(--text-2);
+  padding: 9px 18px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 600;
+  transition: all var(--transition);
+  display: flex; align-items:center; gap:6px;
+}
+.btn-nav-topic:hover { border-color:var(--border-2); color:var(--gold); }
+.btn-nav-topic:disabled,
+.btn-nav-topic.hidden { visibility:hidden; pointer-events:none; }
+.btn-mark-studied {
+  background: linear-gradient(135deg, var(--green-700), var(--green-800));
+  border: 1px solid var(--border-2);
+  color: var(--gold);
+  padding: 10px 24px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  transition: all var(--transition);
+  display: flex; align-items:center; gap:8px;
+}
+.btn-mark-studied:hover { box-shadow:0 4px 20px rgba(255,215,0,0.2); transform:translateY(-1px); }
+.btn-mark-studied.done {
+  background: var(--green-700);
+  border-color: var(--green-500);
+  color: #fff;
+}
+
+/* ═══════════════════════════════════════════
+   PRACTICE QUESTIONS
+═══════════════════════════════════════════ */
+.practice-session-wrap { max-width: 700px; margin: 0 auto; padding: 24px; }
+
+.q-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.q-counter-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-3);
+  letter-spacing: 1px;
+}
+.q-score-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--green-500);
+  font-weight: 700;
+}
+.q-progress-bar {
+  height: 4px;
+  background: var(--surface-3);
+  border-radius: 2px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.q-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green-600), var(--gold-dim));
+  border-radius: 2px;
+  transition: width 0.4s ease;
+}
+
+.q-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.q-card-header {
+  background: var(--surface-3);
+  border-bottom: 1px solid var(--border-1);
+  padding: 16px 20px;
+}
+.q-num-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-3);
+  letter-spacing: 1.5px;
+  margin-bottom: 6px;
+}
+.q-text { font-size: 15px; font-weight: 500; color: var(--text-1); line-height: 1.6; }
+
+.q-options {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.q-opt {
+  background: var(--surface-3);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-md);
+  padding: 13px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  color: var(--text-1);
+  font-size: 13.5px;
+  transition: all var(--transition);
+  width: 100%;
+}
+.q-opt:hover:not(:disabled) { border-color:var(--border-2); background:var(--surface-4); }
+.q-opt .opt-ltr {
+  width: 26px; height: 26px;
+  border-radius: 6px;
+  background: var(--surface-4);
+  border: 1px solid var(--border-1);
+  display: flex; align-items:center; justify-content:center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-3);
+  flex-shrink: 0;
+  transition: all var(--transition);
+}
+.q-opt.correct { border-color:var(--green-600); background:rgba(82,183,136,0.10); animation:glowGreen 0.5s ease; }
+.q-opt.correct .opt-ltr { background:var(--green-600); border-color:var(--green-600); color:#fff; }
+.q-opt.wrong { border-color:var(--red); background:var(--red-soft); animation:shakeWrong 0.4s ease; }
+.q-opt.wrong .opt-ltr { background:var(--red); border-color:var(--red); color:#fff; }
+@keyframes glowGreen {
+  0%,100%{box-shadow:none} 40%{box-shadow:0 0 18px rgba(82,183,136,0.4)}
+}
+@keyframes shakeWrong {
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-7px)} 40%{transform:translateX(7px)}
+  60%{transform:translateX(-4px)} 80%{transform:translateX(4px)}
+}
+
+.q-feedback {
+  margin: 0 20px 16px;
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: none;
+}
+.q-feedback.show { display:block; }
+.q-feedback.correct-fb {
+  background: rgba(82,183,136,0.08);
+  border: 1px solid rgba(82,183,136,0.25);
+}
+.q-feedback.wrong-fb {
+  background: var(--red-soft);
+  border: 1px solid rgba(230,57,70,0.25);
+}
+.q-fb-verdict {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.correct-fb .q-fb-verdict { color:var(--green-500); }
+.wrong-fb .q-fb-verdict   { color:#ff8a93; }
+.q-fb-exp {
+  font-size: 12.5px;
+  color: var(--text-2);
+  line-height: 1.6;
+}
+
+.btn-q-next {
+  display: none;
+  width: calc(100% - 40px);
+  margin: 0 20px 20px;
+  background: linear-gradient(135deg, var(--green-700), var(--green-800));
+  border: 1px solid var(--border-2);
+  color: var(--gold);
+  padding: 13px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  transition: all var(--transition);
+}
+.btn-q-next.show { display:block; }
+.btn-q-next:hover { box-shadow:0 4px 20px rgba(255,215,0,0.2); }
+
+/* Practice Summary */
+.summary-wrap { max-width: 560px; margin: 0 auto; padding: 32px 24px; }
+.summary-score-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-lg);
+  padding: 36px 28px;
+  text-align: center;
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.summary-score-card::before {
+  content:'';
+  position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg, var(--green-700), var(--gold-dim), var(--green-700));
+}
+.summary-big-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 72px;
+  font-weight: 700;
+  color: var(--gold);
+  line-height: 1;
+  animation: popIn 0.6s cubic-bezier(0.175,0.885,0.32,1.275);
+}
+@keyframes popIn {
+  from{transform:scale(0.4);opacity:0}to{transform:scale(1);opacity:1}
+}
+.summary-of { font-size:13px; color:var(--text-3); margin-top:6px; }
+.summary-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 8px 20px;
+  border-radius: 50px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.badge-champ  { background:var(--gold-soft); border:1px solid var(--border-3); color:var(--gold); }
+.badge-good   { background:rgba(82,183,136,0.12); border:1px solid rgba(82,183,136,0.3); color:var(--green-500); }
+.badge-push   { background:var(--red-soft); border:1px solid rgba(230,57,70,0.3); color:var(--red); }
+
+.summary-btn-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.btn-outline {
+  background: var(--surface-3);
+  border: 1px solid var(--border-1);
+  color: var(--text-2);
+  padding: 12px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 600;
+  transition: all var(--transition);
+}
+.btn-outline:hover { border-color:var(--border-2); color:var(--gold); }
+
+/* ═══════════════════════════════════════════
+   CBT PRE-EXAM
+═══════════════════════════════════════════ */
+.cbt-pre-body { max-width: 600px; margin: 0 auto; padding: 32px 24px; }
+.cbt-instructions-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  margin-bottom: 28px;
+}
+.cbt-instr-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--amber);
+  margin-bottom: 14px;
+  display: flex; align-items:center; gap:8px;
+}
+.cbt-instr-list { display:flex; flex-direction:column; gap:8px; }
+.cbt-instr-item {
+  display: flex;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+.cbt-instr-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--green-600);
+  flex-shrink: 0;
+  margin-top: 6px;
+}
+
+.time-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:24px; }
+.time-tile {
+  background: var(--surface-2);
+  border: 2px solid var(--border-1);
+  border-radius: var(--radius-md);
+  padding: 18px 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.time-tile:hover { border-color:var(--border-2); }
+.time-tile.selected { border-color:var(--gold); background:var(--gold-soft); }
+.time-tile-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--gold);
+  line-height: 1;
+}
+.time-tile-unit { font-size: 11px; color:var(--text-3); margin-top:4px; }
+
+/* ═══════════════════════════════════════════
+   CBT ACTIVE
+═══════════════════════════════════════════ */
+#screen-cbt-active { flex-direction:column; }
+.cbt-exam-bar {
+  flex-shrink: 0;
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--border-1);
+  padding: 0 24px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.cbt-timer-display {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--green-500);
+  letter-spacing: 2px;
+  transition: color 0.3s;
+}
+.cbt-timer-display.warn  { color: var(--amber); }
+.cbt-timer-display.crit  { color: var(--red); animation: timerBlink 1s step-end infinite; }
+@keyframes timerBlink { 50%{opacity:0.3} }
+
+.cbt-q-indicator {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--text-3);
+  letter-spacing: 1px;
+}
+.cbt-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-3);
+  letter-spacing: 1px;
+}
+.cbt-exam-progress {
+  flex-shrink: 0;
+  height: 3px;
+  background: var(--surface-3);
+  position: sticky;
+  top: 56px;
+  z-index: 99;
+}
+.cbt-exam-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green-600), var(--gold-dim));
+  transition: width 0.35s ease;
+}
+
+.cbt-exam-body { flex:1; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; }
+.cbt-q-wrap { max-width:700px; margin:0 auto; padding:28px 24px 100px; }
+.cbt-q-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.cbt-q-card-top {
+  background: var(--surface-3);
+  border-bottom: 1px solid var(--border-1);
+  padding: 18px 22px;
+}
+.cbt-q-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-3);
+  letter-spacing: 1.5px;
+  margin-bottom: 8px;
+}
+.cbt-q-text { font-size: 15px; font-weight: 500; color: var(--text-1); line-height: 1.6; }
+.cbt-q-options { padding: 18px 22px; display:flex; flex-direction:column; gap:10px; }
+.cbt-opt {
+  background: var(--surface-3);
+  border: 1.5px solid var(--border-1);
+  border-radius: var(--radius-md);
+  padding: 13px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-1);
+  font-size: 13.5px;
+  text-align: left;
+  width: 100%;
+  transition: all var(--transition);
+}
+.cbt-opt:hover { border-color:var(--border-2); background:var(--surface-4); }
+.cbt-opt.selected { border-color:var(--gold); background:var(--gold-soft); }
+.cbt-opt .opt-ltr {
+  width: 28px; height: 28px;
+  border-radius: 6px;
+  background: var(--surface-4);
+  border: 1px solid var(--border-1);
+  display: flex; align-items:center; justify-content:center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-3);
+  flex-shrink: 0;
+}
+.cbt-opt.selected .opt-ltr { background:var(--gold); border-color:var(--gold); color:#000; }
+
+.cbt-next-bar {
+  position: fixed;
+  bottom: 0; left:0; right:0;
+  background: var(--surface-1);
+  border-top: 1px solid var(--border-1);
+  padding: 14px 24px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  z-index: 50;
+}
+.btn-cbt-next {
+  background: linear-gradient(135deg, var(--green-700), var(--green-800));
+  border: 1px solid var(--border-2);
+  color: var(--gold);
+  padding: 12px 32px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  transition: all var(--transition);
+}
+.btn-cbt-next:hover { box-shadow:0 4px 20px rgba(255,215,0,0.2); }
+.btn-cbt-submit-now {
+  background: linear-gradient(135deg, #b71c1c, var(--red));
+  border: 1px solid rgba(230,57,70,0.5);
+  color: #fff;
+  padding: 12px 32px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  transition: all var(--transition);
+}
+.btn-cbt-submit-now:hover { box-shadow:0 4px 20px rgba(230,57,70,0.35); }
+
+/* ═══════════════════════════════════════════
+   CBT RESULTS
+═══════════════════════════════════════════ */
+.results-body { max-width: 760px; margin:0 auto; padding: 32px 24px; }
+.result-hero-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: 24px;
+  position: relative;
+}
+.result-hero-card::before {
+  content:'';
+  position:absolute;top:0;left:0;right:0;height:3px;
+  background: linear-gradient(90deg, var(--green-600), var(--gold), var(--green-600));
+}
+.result-hero-top {
+  padding: 36px 28px 28px;
+  text-align: center;
+  background: linear-gradient(135deg, var(--surface-2), var(--surface-3));
+  border-bottom: 1px solid var(--border-1);
+}
+.result-big-score {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(64px, 14vw, 96px);
+  font-weight: 700;
+  color: var(--gold);
+  line-height: 1;
+  animation: popIn 0.8s cubic-bezier(0.175,0.885,0.32,1.275);
+}
+.result-of-text { font-size:14px; color:var(--text-3); margin-top:4px; }
+.result-pct {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--green-500);
+  margin-top: 8px;
+}
+.result-grade {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 10px 24px;
+  border-radius: 50px;
+  font-family: 'Playfair Display', serif;
+  font-size: 17px;
+  font-weight: 700;
+}
+.grade-champ  { background:var(--gold-soft);              border:2px solid var(--gold);         color:var(--gold);        }
+.grade-good   { background:rgba(82,183,136,0.12);        border:2px solid var(--green-500);    color:var(--green-500);   }
+.grade-avg    { background:rgba(244,162,97,0.12);         border:2px solid var(--amber);        color:var(--amber);       }
+.grade-study  { background:var(--red-soft);               border:2px solid var(--red);          color:var(--red);         }
+
+.result-meta-row {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 18px 28px;
+  background: var(--surface-1);
+}
+.result-meta-chip {
+  background: var(--surface-3);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-sm);
+  padding: 7px 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-3);
+}
+.result-meta-chip strong { color:var(--gold); }
+
+/* Breakdown table */
+.breakdown-wrap {
+  background: var(--surface-2);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+.breakdown-header {
+  background: var(--surface-3);
+  border-bottom: 1px solid var(--border-1);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.breakdown-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-3);
+  font-weight: 700;
+}
+.breakdown-table-wrap { overflow-x: auto; }
+table.bd-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.bd-table th {
+  background: var(--surface-3);
+  padding: 10px 16px;
+  text-align: left;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-3);
+  border-bottom: 1px solid var(--border-1);
+  white-space: nowrap;
+}
+.bd-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  color: var(--text-2);
+  vertical-align: middle;
+}
+.bd-table tr:last-child td { border-bottom: none; }
+.bd-table tr:hover td { background: var(--surface-3); }
+.bd-correct { color:var(--green-500); font-weight:700; font-family:'JetBrains Mono',monospace; }
+.bd-wrong   { color:var(--red);       font-weight:700; font-family:'JetBrains Mono',monospace; }
+.bd-mini-bar {
+  height: 4px;
+  background: var(--surface-4);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 4px;
+  min-width: 80px;
+}
+.bd-mini-fill { height:100%; background:var(--green-600); border-radius:2px; }
+
+.result-btn-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════ */
+@media (max-width: 640px) {
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .nav-cards-grid { grid-template-columns: 1fr; }
+  .topics-grid { grid-template-columns: 1fr; }
+  .time-grid { grid-template-columns: 1fr 1fr 1fr; }
+  .summary-btn-row { grid-template-columns: 1fr; }
+  .result-btn-row { grid-template-columns: 1fr; }
+  .cbt-next-bar { padding: 10px 16px; }
+  .tab-panel { padding: 18px 16px; }
+  .practice-session-wrap { padding: 18px 16px; }
+}
+@media (max-width: 380px) {
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .stat-value { font-size: 24px; }
+  .auth-logo-text { font-size: 32px; }
+  .g-brand-name { font-size: 15px; }
+}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- ═══════════════════════════════════════════
+     AUTH SCREEN
+═══════════════════════════════════════════ -->
+<div id="screen-auth" class="screen active">
+  <div class="auth-hero">
+    <div class="auth-lightning">⚡</div>
+    <div class="auth-logo-text"><em>ZENITH</em> EMPIRE</div>
+    <div class="auth-tagline">Where Champions Are Made</div>
+    <div class="auth-pill">CHM 101 &nbsp;·&nbsp; General Chemistry I &nbsp;·&nbsp; FUHAS Enugu &nbsp;·&nbsp; 100L</div>
+  </div>
+
+  <div class="auth-card">
+    <div class="auth-tab-row">
+      <button class="auth-tab-btn active" id="atab-login"  onclick="switchAuthTab('login')">Login</button>
+      <button class="auth-tab-btn"        id="atab-signup" onclick="switchAuthTab('signup')">Sign Up</button>
+    </div>
+    <div class="auth-form-wrap">
+      <!-- LOGIN -->
+      <div class="auth-form active" id="aform-login">
+        <div class="field-group">
+          <label class="field-label">Email Address</label>
+          <input type="email" class="field-input" id="li-email" placeholder="you@example.com"/>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Password</label>
+          <input type="password" class="field-input" id="li-pass" placeholder="Your password"/>
+        </div>
+        <div class="auth-link" onclick="doForgotPw()">Forgot password?</div>
+        <button class="btn-primary-full" onclick="doLogin()">Log In →</button>
+        <div class="auth-msg" id="li-msg"></div>
+      </div>
+      <!-- SIGNUP -->
+      <div class="auth-form" id="aform-signup">
+        <div class="field-group">
+          <label class="field-label">Full Name</label>
+          <input type="text" class="field-input" id="su-name" placeholder="Your full name"/>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Email Address</label>
+          <input type="email" class="field-input" id="su-email" placeholder="you@example.com"/>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Password</label>
+          <input type="password" class="field-input" id="su-pass" placeholder="Minimum 6 characters"/>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Confirm Password</label>
+          <input type="password" class="field-input" id="su-conf" placeholder="Repeat password"/>
+        </div>
+        <button class="btn-primary-full" onclick="doSignup()">Create Account →</button>
+        <div class="auth-msg" id="su-msg"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     DASHBOARD
+═══════════════════════════════════════════ -->
+<div id="screen-dashboard" class="screen">
+  <div class="g-topbar">
+    <div class="g-topbar-brand">
+      <div class="g-brand-name">⚡ ZENITH EMPIRE</div>
+      <div class="g-brand-sub">FUHAS &nbsp;|&nbsp; CHM 101 &nbsp;|&nbsp; 100L &nbsp;|&nbsp; First Semester</div>
+    </div>
+    <div class="g-topbar-actions">
+      <button class="g-btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+  <div class="screen-body">
+    <div class="dash-hero">
+      <div class="dash-welcome">Welcome back, <span id="dash-name">Champion</span> 👋</div>
+      <div class="dash-subtitle">CHM 101 — General Chemistry I &nbsp;·&nbsp; FUHAS Enugu &nbsp;·&nbsp; First Semester</div>
+      <div class="dash-quote">
+        <p id="dash-quote-text">Loading your daily motivation...</p>
+        <cite id="dash-quote-auth"></cite>
+      </div>
+    </div>
+
+    <div class="dash-body">
+      <!-- Stats -->
+      <div class="section-label">
+        <span class="section-label-text">Your Progress</span>
+        <span class="section-label-line"></span>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-value" id="st-studied">—</div>
+          <div class="stat-label">Topics Studied</div>
+          <div class="stat-sub">of 12 topics</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="st-exam">—</div>
+          <div class="stat-label">Last Exam Score</div>
+          <div class="stat-sub">out of 35</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="st-practice">—</div>
+          <div class="stat-label">Practice Sessions</div>
+          <div class="stat-sub">completed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="st-best">—</div>
+          <div class="stat-label">Best CBT Score</div>
+          <div class="stat-sub">percentage</div>
+        </div>
+      </div>
+
+      <!-- Nav Cards -->
+      <div class="section-label">
+        <span class="section-label-text">Where to Next?</span>
+        <span class="section-label-line"></span>
+      </div>
+      <div class="nav-cards-grid">
+        <div class="nav-card" onclick="gotoStudy()">
+          <div class="nav-card-icon">📚</div>
+          <div class="nav-card-title">Study Mode</div>
+          <div class="nav-card-desc">Key points, mnemonics, student mistakes and insider exam tricks — all 12 topics structured for FUHAS exams.</div>
+          <div class="nav-card-arrow">Open Study Mode →</div>
+        </div>
+        <div class="nav-card" onclick="gotoPractice()">
+          <div class="nav-card-icon">✏️</div>
+          <div class="nav-card-title">Practice Questions</div>
+          <div class="nav-card-desc">17 questions per topic with instant feedback, full explanations and score tracking per session.</div>
+          <div class="nav-card-arrow">Start Practising →</div>
+        </div>
+        <div class="nav-card" onclick="gotoCBTPre()">
+          <div class="nav-card-icon">🏆</div>
+          <div class="nav-card-title">CBT Exam Mode</div>
+          <div class="nav-card-desc">35 timed random questions from all topics. Full exam simulation with results and topic breakdown.</div>
+          <div class="nav-card-arrow">Enter Exam Hall →</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="g-footer">
+    <p><strong>ZENITH EMPIRE OFFICIAL</strong> &nbsp;—&nbsp; Built for Champions. &nbsp;© 2025</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     STUDY TOPIC LIST
+═══════════════════════════════════════════ -->
+<div id="screen-study" class="screen">
+  <div class="g-topbar">
+    <div class="g-topbar-brand">
+      <div class="g-brand-name">⚡ ZENITH EMPIRE</div>
+      <div class="g-brand-sub">FUHAS &nbsp;|&nbsp; CHM 101 &nbsp;|&nbsp; 100L</div>
+    </div>
+    <div class="g-topbar-actions">
+      <button class="g-btn-back" onclick="gotoDash()">← Dashboard</button>
+      <button class="g-btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+  <div class="screen-body">
+    <div class="screen-section-hero">
+      <div class="screen-section-title">📚 Study Mode</div>
+      <div class="screen-section-sub">12 Topics &nbsp;·&nbsp; Key Points &nbsp;·&nbsp; Mnemonics &nbsp;·&nbsp; Exam Tricks</div>
+    </div>
+    <div class="topics-grid-outer">
+      <div class="topics-grid" id="study-grid"></div>
+    </div>
+  </div>
+  <div class="g-footer"><p><strong>ZENITH EMPIRE OFFICIAL</strong> — Built for Champions. © 2025</p></div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     TOPIC STUDY PAGE
+═══════════════════════════════════════════ -->
+<div id="screen-topic" class="screen">
+  <div class="g-topbar">
+    <div class="g-topbar-brand">
+      <div class="g-brand-name">⚡ ZENITH EMPIRE</div>
+      <div class="g-brand-sub">FUHAS &nbsp;|&nbsp; CHM 101 &nbsp;|&nbsp; 100L</div>
+    </div>
+    <div class="g-topbar-actions">
+      <button class="g-btn-back" onclick="gotoStudy()">← Topics</button>
+      <button class="g-btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="topic-study-hero">
+    <div class="topic-study-eyebrow" id="ts-eyebrow">TOPIC 01 OF 12</div>
+    <div class="topic-study-title" id="ts-title">Topic Title</div>
+  </div>
+
+  <div class="study-tab-row">
+    <button class="study-tab-btn active" id="stb-kp"       onclick="switchStudyTab('kp')">🔑 Key Points</button>
+    <button class="study-tab-btn"        id="stb-mistakes" onclick="switchStudyTab('mistakes')">⚠️ Student Mistakes</button>
+    <button class="study-tab-btn"        id="stb-mnemonics"onclick="switchStudyTab('mnemonics')">🧠 Mnemonics</button>
+    <button class="study-tab-btn"        id="stb-tricks"   onclick="switchStudyTab('tricks')">🎯 Exam Tricks</button>
+  </div>
+
+  <div class="screen-body" id="topic-scroll-body" style="padding-bottom:72px;">
+    <div class="tab-panel active" id="tp-kp"></div>
+    <div class="tab-panel"        id="tp-mistakes"></div>
+    <div class="tab-panel"        id="tp-mnemonics"></div>
+    <div class="tab-panel"        id="tp-tricks"></div>
+  </div>
+
+  <div class="topic-bottom-bar">
+    <button class="btn-nav-topic" id="btn-prev" onclick="navTopic(-1)">← Prev</button>
+    <button class="btn-mark-studied" id="btn-studied" onclick="markStudied()">✓ Mark as Studied</button>
+    <button class="btn-nav-topic" id="btn-next" onclick="navTopic(1)">Next →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PRACTICE TOPIC LIST
+═══════════════════════════════════════════ -->
+<div id="screen-practice" class="screen">
+  <div class="g-topbar">
+    <div class="g-topbar-brand">
+      <div class="g-brand-name">⚡ ZENITH EMPIRE</div>
+      <div class="g-brand-sub">FUHAS &nbsp;|&nbsp; CHM 101 &nbsp;|&nbsp; 100L</div>
+    </div>
+    <div class="g-topbar-actions">
+      <button class="g-btn-back" onclick="gotoDash()">← Dashboard</button>
+      <button class="g-btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+  <div class="screen-body">
+    <div class="screen-section-hero">
+      <div class="screen-section-title">✏️ Practice Questions</div>
+      <div class="screen-section-sub">17 Questions Per Topic &nbsp;·&nbsp; Instant Feedback &nbsp;·&nbsp; Score Tracking</div>
+    </div>
+    <div class="topics-grid-outer">
+      <div class="topics-grid" id="practice-grid"></div>
+    </div>
+  </div>
+  <div class="g-footer"><p><strong>ZENITH EMPIRE OFFICIAL</strong> — Built for Champions. © 2025</p></div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PRACTICE SESSION
+═══════════════════════════════════════════ -->
+<div id="screen-practice-session" class="screen">
+  <div class="g-topbar">
+    <div class="g-topbar-brand">
+      <div class="g-brand-name">⚡ ZENITH EMPIRE</div>
+      <div class="g-brand-sub" id="ps-topbar-sub">Practice</div>
+    </div>
+    <div class="g-topbar-actions">
+      <button class="g-btn-back" onclick="gotoPractice()">← Topics</button>
+      <button class="g-btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+  <div class="screen-body">
+    <div id="ps-q-area"></div>
+    <div id="ps-summary-area" style="display:none;"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     CBT PRE-EXAM
+═══════════════════════════════════════════ -->
+<div id="screen-cbt-pre" class="screen">
+  <div class="g-topbar">
+    <div class="g-topbar-brand">
+      <div class="g-brand-name">⚡ ZENITH EMPIRE</div>
+      <div class="g-brand-sub">CBT Exam Mode</div>
+    </div>
+    <div class="g-topbar-actions">
+      <button class="g-btn-back" onclick="gotoDash()">← Dashboard</button>
+      <button class="g-btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+  <div class="screen-body">
+    <div class="cbt-pre-body">
+      <div class="screen-section-hero" style="margin-bottom:28px;border-radius:12px;border:1px solid var(--border-1);">
+        <div class="screen-section-title">🏆 CBT Exam Mode</div>
+        <div class="screen-section-sub">35 Questions &nbsp;·&nbsp; All 12 Topics &nbsp;·&nbsp; Randomised &nbsp;·&nbsp; Auto-Submit</div>
+      </div>
+      <div class="cbt-instructions-card">
+        <div class="cbt-instr-title">⚠️ &nbsp;Read Before You Begin</div>
+        <div class="cbt-instr-list">
+          <div class="cbt-instr-item"><span class="cbt-instr-dot"></span><span>35 questions are drawn randomly from all 12 topics.</span></div>
+          <div class="cbt-instr-item"><span class="cbt-instr-dot"></span><span><strong style="color:var(--amber)">No going back</strong> — you cannot revisit a previous question.</span></div>
+          <div class="cbt-instr-item"><span class="cbt-instr-dot"></span><span>The exam <strong style="color:var(--amber)">auto-submits</strong> the moment the timer hits 0:00.</span></div>
+          <div class="cbt-instr-item"><span class="cbt-instr-dot"></span><span>No instant feedback during the exam — results are shown after submission.</span></div>
+          <div class="cbt-instr-item"><span class="cbt-instr-dot"></span><span>Your score is saved automatically to your profile.</span></div>
+        </div>
+      </div>
+
+      <div class="section-label" style="margin-bottom:14px;">
+        <span class="section-label-text">Select Time Limit</span>
+        <span class="section-label-line"></span>
+      </div>
+      <div class="time-grid" style="margin-bottom:24px;">
+        <div class="time-tile" id="tt-15" onclick="pickTime(15)">
+          <div class="time-tile-num">15</div><div class="time-tile-unit">minutes</div>
+        </div>
+        <div class="time-tile selected" id="tt-30" onclick="pickTime(30)">
+          <div class="time-tile-num">30</div><div class="time-tile-unit">minutes</div>
+        </div>
+        <div class="time-tile" id="tt-35" onclick="pickTime(35)">
+          <div class="time-tile-num">35</div><div class="time-tile-unit">minutes</div>
+        </div>
+      </div>
+      <button class="btn-primary-full" onclick="launchCBT()">⚡ &nbsp;Start Exam Now</button>
+    </div>
+  </div>
+  <div class="g-footer"><p><strong>ZENITH EMPIRE OFFICIAL</strong> — Built for Champions. © 2025</p></div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     CBT ACTIVE EXAM
+═══════════════════════════════════════════ -->
+<div id="screen-cbt-active" class="screen">
+  <div class="cbt-exam-bar">
+    <div>
+      <div class="cbt-timer-display" id="cbt-timer">30:00</div>
+      <div class="cbt-label">TIME LEFT</div>
+    </div>
+    <div class="cbt-q-indicator" id="cbt-q-ind">Q 1 / 35</div>
+    <div style="text-align:right;">
+      <div class="cbt-label" style="color:var(--gold);">CHM 101</div>
+      <div class="cbt-label">FUHAS</div>
+    </div>
+  </div>
+  <div class="cbt-exam-progress">
+    <div class="cbt-exam-progress-fill" id="cbt-prog-fill" style="width:0%"></div>
+  </div>
+  <div class="cbt-exam-body">
+    <div class="cbt-q-wrap">
+      <div class="cbt-q-card">
+        <div class="cbt-q-card-top">
+          <div class="cbt-q-eyebrow" id="cbt-q-eyebrow">QUESTION 1 OF 35</div>
+          <div class="cbt-q-text" id="cbt-q-text">Loading question...</div>
+        </div>
+        <div class="cbt-q-options" id="cbt-opts"></div>
+      </div>
+    </div>
+  </div>
+  <div class="cbt-next-bar">
+    <button class="btn-cbt-submit-now" onclick="submitCBT()">Submit Exam</button>
+    <button class="btn-cbt-next" id="cbt-next-btn" onclick="cbtNext()">Next Question →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     CBT RESULTS
+═══════════════════════════════════════════ -->
+<div id="screen-cbt-results" class="screen">
+  <div class="g-topbar">
+    <div class="g-topbar-brand">
+      <div class="g-brand-name">⚡ ZENITH EMPIRE</div>
+      <div class="g-brand-sub">Exam Results</div>
+    </div>
+    <div class="g-topbar-actions">
+      <button class="g-btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+  <div class="screen-body">
+    <div class="results-body" id="results-body"></div>
+  </div>
+  <div class="g-footer"><p><strong>ZENITH EMPIRE OFFICIAL</strong> — Built for Champions. © 2025</p></div>
+</div>
+
+
+<script>
+var TOPICS = [
+{
+  id:'t1', num:'01', title:'Atoms, Molecules and Chemical Reactions',
+  mcqs:[
+    {q:'Which of the following best defines an atom?',opts:['The smallest particle of an element that can take part in a chemical reaction','A group of two or more elements combined together','The smallest particle of a compound','A particle found only in the nucleus of an element'],ans:0,exp:'An atom is the smallest unit of an element that retains its chemical identity and can participate in reactions.'},
+    {q:'The empirical formula of a compound shows:',opts:['The actual number of atoms in a molecule','The arrangement of atoms in space','The simplest whole-number ratio of atoms','The molecular mass of the compound'],ans:2,exp:'Empirical formula gives the simplest ratio — e.g. CH₂O for glucose, not C₆H₁₂O₆.'},
+    {q:'A compound has 40% carbon, 6.7% hydrogen and 53.3% oxygen by mass. Its empirical formula is:',opts:['CH₂O','C₂H₄O','CHO₂','C₂H₂O'],ans:0,exp:'Dividing each % by atomic mass: C=40/12=3.33, H=6.7/1=6.7, O=53.3/16=3.33. Ratio 1:2:1 → CH₂O.'},
+    {q:'Avogadro\'s number is approximately:',opts:['3.0 × 10²³','6.022 × 10²³','9.1 × 10²³','1.66 × 10²³'],ans:1,exp:'6.022 × 10²³ is Avogadro\'s number — the number of particles in one mole of any substance.'},
+    {q:'When the equation Zn + HCl → ZnCl₂ + H₂ is balanced, the coefficient of HCl is:',opts:['1','2','3','4'],ans:1,exp:'Zn + 2HCl → ZnCl₂ + H₂. Two HCl molecules are needed to balance the 2 chlorine atoms in ZnCl₂.'},
+    {q:'The reaction Ca + O₂ → CaO is best classified as:',opts:['Decomposition','Displacement','Synthesis','Redox only'],ans:2,exp:'Two reactants combining to form one product is a synthesis (combination) reaction.'},
+    {q:'In the reaction Zn + CuSO₄ → ZnSO₄ + Cu, what type of reaction has occurred?',opts:['Synthesis','Decomposition','Single displacement','Double decomposition'],ans:2,exp:'Zinc displaces copper from copper sulfate — a more reactive metal replacing a less reactive one. This is single displacement.'},
+    {q:'How many moles are in 44g of CO₂? (C=12, O=16)',opts:['0.5 mol','1 mol','2 mol','4 mol'],ans:1,exp:'Molar mass of CO₂ = 12+32 = 44 g/mol. So 44g ÷ 44 g/mol = 1 mole.'},
+    {q:'One mole of any substance contains exactly:',opts:['6.022 × 10²³ formula units','6.022 × 10²³ grams','22.4 litres at any temperature','6.022 × 10²⁰ atoms'],ans:0,exp:'One mole always contains 6.022 × 10²³ particles (atoms, molecules, or formula units depending on the substance).'},
+    {q:'The molecular formula of a compound is C₆H₁₂O₆. Its empirical formula is:',opts:['C₂H₄O₂','CH₂O','C₃H₆O₃','C₆H₁₂O₆'],ans:1,exp:'Divide all subscripts by the highest common factor (6): C₆H₁₂O₆ → CH₂O.'},
+    {q:'In 0.5 mole of water, how many molecules are present?',opts:['6.022 × 10²³','3.011 × 10²³','1.2 × 10²⁴','6.022 × 10²²'],ans:1,exp:'0.5 × 6.022 × 10²³ = 3.011 × 10²³ molecules.'},
+    {q:'Which of these is an example of a decomposition reaction?',opts:['N₂ + 3H₂ → 2NH₃','2HgO → 2Hg + O₂','Fe + S → FeS','AgNO₃ + NaCl → AgCl + NaNO₃'],ans:1,exp:'2HgO → 2Hg + O₂ is one compound breaking into two simpler substances — classic decomposition.'},
+    {q:'A structural formula differs from a molecular formula in that it shows:',opts:['The empirical ratio of atoms','The arrangement and bonds between atoms','Only the type of atoms present','The percentage composition by mass'],ans:1,exp:'Structural formulas show how atoms are connected (bonds), not just which atoms are present.'},
+    {q:'The oxidation state of oxygen in a peroxide such as BaO₂ is:',opts:['+2','-2','-1','+1'],ans:2,exp:'In peroxides (O–O bond present), oxygen has an oxidation state of −1, not the usual −2.'},
+    {q:'What mass of NaOH contains 3.011 × 10²³ formula units? (Na=23, O=16, H=1)',opts:['20g','40g','80g','10g'],ans:0,exp:'3.011 × 10²³ = 0.5 mol. Molar mass NaOH = 40 g/mol. 0.5 × 40 = 20g.'},
+    {q:'In a redox reaction, the reducing agent is the substance that:',opts:['Gains electrons','Loses electrons','Gains protons','Remains unchanged'],ans:1,exp:'The reducing agent loses electrons (is oxidised) and in doing so reduces the other substance.'},
+    {q:'The mole concept is important in chemistry mainly because:',opts:['It defines atomic mass','It allows chemists to count atoms by weighing','It gives the volume of gases','It explains valency'],ans:1,exp:'Atoms are too small to count individually; the mole links mass (measurable) to number of particles.'}
+  ],
+  keypoints:[
+    'An atom is the smallest particle of an element that can take part in a chemical reaction, while a molecule is the smallest particle of a compound (or element) that can exist independently.',
+    'Empirical formula gives the simplest whole-number ratio of atoms; molecular formula gives the actual number — always find empirical first, then use molar mass to get molecular.',
+    'One mole of any substance = 6.022 × 10²³ particles AND equals the molar mass in grams.',
+    'Balancing equations obeys the Law of Conservation of Mass — atoms are never created or destroyed, only rearranged.',
+    'Oxidation state of oxygen is −2 in most compounds, but −1 in peroxides (e.g., H₂O₂, BaO₂) and this is a favourite FUHAS trap.'
+  ],
+  mistakes:[
+    'Confusing empirical and molecular formulas — students write CH₂O when the question asks for the molecular formula of glucose (should be C₆H₁₂O₆).',
+    'Forgetting to convert percentage composition to moles by dividing by atomic mass before finding the empirical formula.',
+    'Leaving chemical equations unbalanced and still attempting stoichiometry calculations — every calculation MUST start from a balanced equation.',
+    'Thinking Avogadro\'s number applies only to atoms — it applies to any particles: atoms, molecules, ions, formula units.',
+    'Assigning oxygen an oxidation state of −2 always — students lose easy marks by not recognizing the −1 in peroxides.'
+  ],
+  mnemonics:[
+    {title:'EAMS — Types of Chemical Formulae',lines:['E — Empirical (simplest ratio)','A — Actual/Molecular (real number of atoms)','M — Molecular mass links them','S — Structural (shows bonds)'],note:'Remember: "Every Aba Market Sells" — EAMS.'},
+    {title:'SDDR — Reaction Types',lines:['S — Synthesis (join together)','D — Decomposition (break apart)','D — Displacement (kick out)','R — Redox (electron transfer)'],note:'"Students Dey Do Runs" — SDDR. Easy to remember for Nigerian students.'}
+  ],
+  tricks:[
+    'Examiners give % composition and ask for BOTH empirical AND molecular formula in the same question — always complete both steps or you lose half the marks.',
+    'They write equations deliberately unbalanced and ask "how many moles of X react with Y?" — always balance first, most students jump to calculation.',
+    'Watch for peroxide compounds (H₂O₂, Na₂O₂, BaO₂) — they will ask the oxidation state of oxygen expecting you to say −2; the answer is −1.',
+    'The mole concept question is often disguised: "How many atoms are in 12g of carbon?" — this looks hard but is simply one mole = 6.022 × 10²³.',
+    '"Which is a synthesis reaction?" appears as MCQ where all 4 options look like synthesis but only one truly is — decomposition and synthesis are most confused.'
+  ]
+},
+{
+  id:'t2', num:'02', title:'Chemical Reactions and Stoichiometry',
+  mcqs:[
+    {q:'The limiting reagent in a reaction is:',opts:['The reagent present in largest quantity','The reagent that is completely consumed and stops the reaction','The reagent with highest molecular mass','The reagent added last'],ans:1,exp:'The limiting reagent is completely used up first, determining how much product can be formed.'},
+    {q:'N₂ + 3H₂ → 2NH₃. If 28g of N₂ reacts with 6g of H₂, which is the limiting reagent? (N=14, H=1)',opts:['N₂','H₂','Both equal','Neither'],ans:1,exp:'1 mol N₂ needs 3 mol H₂ = 6g. 6g H₂ = 3 mol H₂ — exactly the amount needed, so H₂ is the limiting reagent.'},
+    {q:'Percentage yield is calculated as:',opts:['(theoretical ÷ actual) × 100','(actual ÷ theoretical) × 100','(moles product ÷ moles reactant) × 100','(mass reactant ÷ mass product) × 100'],ans:1,exp:'% yield = (actual yield ÷ theoretical yield) × 100.'},
+    {q:'The actual yield of a reaction is 18g and the theoretical yield is 24g. What is the percentage yield?',opts:['75%','80%','66.7%','133%'],ans:0,exp:'(18/24) × 100 = 75%.'},
+    {q:'4g of NaOH is dissolved in 500 mL of solution. What is the molarity? (Na=23, O=16, H=1)',opts:['0.1 M','0.2 M','0.4 M','2.0 M'],ans:1,exp:'Molar mass NaOH = 40g/mol. Moles = 4/40 = 0.1 mol. Volume = 0.5L. Molarity = 0.1/0.5 = 0.2M.'},
+    {q:'CaCO₃ → CaO + CO₂. What mass of CaO is produced from 50g of CaCO₃? (Ca=40, C=12, O=16)',opts:['28g','14g','56g','40g'],ans:0,exp:'Molar mass CaCO₃=100, CaO=56. Moles CaCO₃=50/100=0.5 mol → 0.5 mol CaO = 0.5×56 = 28g.'},
+    {q:'The excess reagent in a reaction is:',opts:['The reagent that reacts completely','The reagent remaining after the limiting reagent is used up','The reagent with lower molar mass','The reagent added first'],ans:1,exp:'The excess reagent is the one left over after the limiting reagent has been fully consumed.'},
+    {q:'In mass-to-mass stoichiometry, which step comes FIRST?',opts:['Convert mass of reactant to moles','Calculate molar mass of product','Identify the product','Convert moles of product to mass'],ans:0,exp:'The order is: mass → moles (reactant) → use ratio → moles → mass (product). Always start with moles.'},
+    {q:'What volume of CO₂ at STP is produced from 0.5 mol CaCO₃ (CaCO₃ → CaO + CO₂)?',opts:['11.2 L','22.4 L','5.6 L','44.8 L'],ans:0,exp:'0.5 mol CaCO₃ produces 0.5 mol CO₂. At STP, 1 mol gas = 22.4L. So 0.5 × 22.4 = 11.2L.'},
+    {q:'Molarity (M) has units of:',opts:['g/L','mol/mL','mol/L','g/mol'],ans:2,exp:'Molarity = moles of solute per litre of solution. Units are mol/L or mol dm⁻³.'},
+    {q:'2Al + 3Cl₂ → 2AlCl₃. How many moles of AlCl₃ are produced from 4 moles of Al?',opts:['2 mol','4 mol','6 mol','3 mol'],ans:1,exp:'From the equation, 2 mol Al → 2 mol AlCl₃ (1:1 ratio). So 4 mol Al → 4 mol AlCl₃.'},
+    {q:'Theoretical yield is the amount of product:',opts:['Actually collected in the lab','Calculated assuming complete reaction','Obtained after purification','Remaining as excess'],ans:1,exp:'Theoretical yield is the maximum calculated from stoichiometry assuming 100% conversion of limiting reagent.'},
+    {q:'If percentage yield is 80% and theoretical yield is 25g, what is the actual yield?',opts:['20g','31.25g','5g','80g'],ans:0,exp:'Actual = (% yield / 100) × theoretical = 0.80 × 25 = 20g.'},
+    {q:'H₂ + Cl₂ → 2HCl. For volume-to-volume calculations at same T and P, the ratio of H₂ to HCl is:',opts:['1:1','1:2','2:1','1:3'],ans:1,exp:'By Gay-Lussac\'s law of combining volumes, gas volumes react in the same ratio as mole coefficients: 1 vol H₂ : 2 vol HCl.'},
+    {q:'A student calculates the limiting reagent by comparing the:',opts:['Masses of reactants','Moles of reactants to the stoichiometric ratio','Atomic masses of reactants','Physical states of reactants'],ans:1,exp:'Identify limiting reagent by dividing available moles by the stoichiometric coefficient — the smaller value is limiting.'},
+    {q:'How many grams of H₂O are produced from 2 mol H₂ reacting with excess O₂? (2H₂+O₂→2H₂O)',opts:['18g','36g','9g','4g'],ans:1,exp:'2 mol H₂ → 2 mol H₂O. Molar mass H₂O = 18g/mol. 2 × 18 = 36g.'},
+    {q:'In a reaction, 10g of reactant gives 6g of product. The % yield if theoretical yield is 8g is:',opts:['75%','60%','80%','66.7%'],ans:0,exp:'% yield = (6/8) × 100 = 75%.'}
+  ],
+  keypoints:[
+    'The limiting reagent is identified by dividing moles of each reactant by its stoichiometric coefficient — the SMALLER quotient is the limiting reagent.',
+    'Percentage yield = (actual yield ÷ theoretical yield) × 100 — actual yield is always ≤ theoretical yield so % yield is never above 100%.',
+    'Molarity (M) = moles of solute ÷ volume of solution in LITRES — always convert mL to L before calculating.',
+    'At STP, one mole of any ideal gas occupies exactly 22.4 litres — use this for volume-volume and mass-volume calculations.',
+    'Stoichiometry always follows four steps: balance equation → convert to moles → apply mole ratio → convert back to required units.'
+  ],
+  mistakes:[
+    'Attempting stoichiometry calculations on unbalanced equations — always balance first without exception.',
+    'Dividing volume by 1000 incorrectly — confusing 500 mL as 5 L instead of 0.5 L when calculating molarity.',
+    'Confusing actual yield with theoretical yield when computing percentage yield — actual is the lab result, theoretical is calculated.',
+    'In limiting reagent problems, picking the reactant with fewer moles directly without comparing to the stoichiometric ratio.',
+    'Forgetting to apply the mole ratio from the balanced equation — students often assume 1:1 ratio without checking coefficients.'
+  ],
+  mnemonics:[
+    {title:'BMMM — Stoichiometry Steps',lines:['B — Balance the equation','M — Mass to Moles (divide by molar mass)','M — Moles to Moles (apply ratio)','M — Moles to Mass (multiply by molar mass)'],note:'"Born, Marry, Make Money" — BMMM. Every stoichiometry calculation follows these four steps.'},
+    {title:'ALT — % Yield',lines:['A — Actual (what you got in the lab)','L — Lower or equal to theoretical','T — Theoretical (max calculated)'],note:'"Actual is Less Than theoretical" — ALT. % yield = A/T × 100.'}
+  ],
+  tricks:[
+    'Limiting reagent questions in Section C always have THREE parts: (a) identify limiting reagent, (b) mass of product, (c) mass of excess remaining — answer all three.',
+    'They give you molarity and ask for mass — you must reverse the formula: mass = M × V(L) × molar mass. Most students forget to multiply by molar mass at the end.',
+    'Volume-volume questions at same temperature and pressure use mole ratios directly as volume ratios — no molar mass conversion needed.',
+    '% yield above 100% is impossible — if your calculation gives above 100%, you have divided actual by theoretical the wrong way around.',
+    'FUHAS sometimes sets the calculation with grams but asks for answer in kg or tonnes — always check the units required in the question.'
+  ]
+},
+{
+  id:'t3', num:'03', title:'Atomic Structure and Periodicity',
+  mcqs:[
+    {q:'The atomic number of an element equals the number of:',opts:['Neutrons in the nucleus','Protons in the nucleus','Electrons in the outer shell','Nucleons in the nucleus'],ans:1,exp:'Atomic number (Z) = number of protons. For a neutral atom, it also equals the number of electrons.'},
+    {q:'An atom has atomic number 17 and mass number 37. How many neutrons does it have?',opts:['17','20','37','54'],ans:1,exp:'Neutrons = mass number − atomic number = 37 − 17 = 20.'},
+    {q:'Isotopes of the same element have the same:',opts:['Mass number','Number of neutrons','Atomic number','Number of nucleons'],ans:2,exp:'Isotopes have the same atomic number (same element, same protons) but different mass numbers due to different neutron counts.'},
+    {q:'Which subatomic particle was discovered by James Chadwick?',opts:['Electron','Proton','Neutron','Positron'],ans:2,exp:'James Chadwick discovered the neutron in 1932 by bombarding beryllium with alpha particles.'},
+    {q:'Which scientist\'s gold foil experiment led to the discovery of the atomic nucleus?',opts:['Thomson','Bohr','Chadwick','Rutherford'],ans:3,exp:'Rutherford\'s gold foil experiment showed that atoms have a small, dense, positively charged nucleus.'},
+    {q:'Atomic radius generally increases as you move:',opts:['Across a period left to right','Down a group','From metals to non-metals','Towards fluorine'],ans:1,exp:'Moving down a group adds more electron shells, increasing the distance from nucleus to outermost electrons — so radius increases.'},
+    {q:'First ionisation energy generally increases across a period because:',opts:['Atomic radius increases','Nuclear charge increases while shielding stays roughly constant','More neutrons are added','Electron shells increase'],ans:1,exp:'Across a period, protons increase (stronger pull) but electrons are added to the same shell (same shielding), so ionisation energy rises.'},
+    {q:'Which of the following is a metalloid?',opts:['Sodium','Silicon','Chlorine','Calcium'],ans:1,exp:'Silicon (Si) is a classic metalloid — it has properties intermediate between metals and non-metals, widely used as a semiconductor.'},
+    {q:'Electronegativity increases across a period because:',opts:['Atomic radius increases','Nuclear charge increases and atomic size decreases','More electron shells are added','Metallic character increases'],ans:1,exp:'Higher nuclear charge and smaller atomic radius means the nucleus attracts bonding electrons more strongly — electronegativity rises.'},
+    {q:'The element with atomic number 11 and mass number 23 belongs to which group?',opts:['Group I','Group II','Group VII','Group 0'],ans:0,exp:'Atomic number 11 is sodium (Na), which has 1 valence electron — it belongs to Group I (alkali metals).'},
+    {q:'Electron affinity is defined as the energy:',opts:['Required to remove an electron from a gaseous atom','Released when a gaseous atom gains an electron','Required to break a chemical bond','Released when atoms form a compound'],ans:1,exp:'Electron affinity is the energy released (or absorbed) when a neutral gaseous atom gains one electron.'},
+    {q:'The mass number of an element is the total number of:',opts:['Electrons only','Protons and neutrons','Electrons and protons','Neutrons only'],ans:1,exp:'Mass number (A) = protons + neutrons (nucleons). Electrons have negligible mass.'},
+    {q:'Which group in the periodic table contains the noble gases?',opts:['Group I','Group VI','Group VII','Group 0 (or 18)'],ans:3,exp:'Noble gases (He, Ne, Ar, Kr, Xe, Rn) are in Group 0 or Group 18 — the last group on the right.'},
+    {q:'As you move down Group 1, the reactivity of the elements:',opts:['Decreases','Remains constant','Increases','First increases then decreases'],ans:2,exp:'Down Group 1, the outermost electron is further from the nucleus and easier to lose, so reactivity increases.'},
+    {q:'Which of these elements has the highest electronegativity?',opts:['Oxygen','Chlorine','Fluorine','Nitrogen'],ans:2,exp:'Fluorine is the most electronegative element in the periodic table (Pauling scale value 4.0).'},
+    {q:'The average atomic weight of an element is calculated from:',opts:['Adding all isotope masses','Multiplying each isotope mass by its fractional abundance and summing','Dividing mass number by atomic number','Using the most common isotope mass only'],ans:1,exp:'Average atomic mass = Σ(isotope mass × fractional abundance). Each isotope contributes proportionally to its abundance.'},
+    {q:'Chlorine-35 and Chlorine-37 are:',opts:['Isobars','Isotopes','Isotones','Allotropes'],ans:1,exp:'Both have atomic number 17 (same element) but different mass numbers (35 and 37) — they are isotopes.'}
+  ],
+  keypoints:[
+    'Atomic number = number of protons = number of electrons (neutral atom); mass number = protons + neutrons.',
+    'Isotopes have the same atomic number but different mass numbers — they differ only in neutron count and have nearly identical chemical properties.',
+    'Across a period: atomic radius decreases, ionisation energy increases, electronegativity increases — all due to increasing nuclear charge with similar shielding.',
+    'Down a group: atomic radius increases, ionisation energy decreases, reactivity increases (Group 1) or decreases (Group 7) — due to more electron shells.',
+    'The three categories of elements are metals (left/centre), non-metals (upper right), and metalloids (staircase: B, Si, Ge, As, Sb, Te).'
+  ],
+  mistakes:[
+    'Confusing atomic number with mass number — students subtract protons from mass number to get electrons instead of neutrons.',
+    'Stating periodic trends without giving the REASON — examiners at FUHAS always deduct marks if you don\'t mention nuclear charge and shielding.',
+    'Mixing up isotopes with isobars — isotopes = same element, different mass; isobars = different elements, same mass number.',
+    'Thinking metals are always reactive — mercury is a metal and is liquid at room temperature; reactivity depends on group and period position.',
+    'Saying electronegativity increases down a group — it actually decreases down a group (more shells = nucleus attracts electrons less strongly).'
+  ],
+  mnemonics:[
+    {title:'PNEI — Subatomic Particles',lines:['P — Proton (positive, in nucleus)','N — Neutron (neutral, in nucleus)','E — Electron (negative, around nucleus)','I — Increases with atomic number (protons)'],note:'"Please Note Every Increase" — PNEI. Remember which particle is which.'},
+    {title:'AREA — Trends Across Period (Left to Right)',lines:['A — Atomic radius Decreases','R — Reactivity of metals Decreases','E — Electronegativity Increases','A — Ionisation energy Also Increases'],note:'"AREA reduces as you go right" — helps remember which properties decrease vs increase.'}
+  ],
+  tricks:[
+    'Theory questions on periodic trends ALWAYS require the reason — never write "ionisation energy increases across a period" without adding "because nuclear charge increases while shielding remains roughly constant."',
+    'Metalloid identification is a classic MCQ trap — examiners list Silicon, Sodium, Sulfur, and Selenium and expect you to pick Si. Memorize the metalloid staircase: B, Si, Ge, As, Sb, Te.',
+    'Isotope questions sometimes appear as "which has the same chemical properties?" — isotopes do because chemical behaviour depends on electrons (atomic number), not neutrons.',
+    'Average atomic mass calculation: examiners give two isotopes with % abundance and ask for average — always convert % to decimal first (35% = 0.35) before multiplying.',
+    'FUHAS sometimes asks "which element is most reactive in Group 7?" — answer is Fluorine (top of group 7), opposite of Group 1 trend.'
+  ]
+},
+{
+  id:'t4', num:'04', title:'Modern Electronic Theory of the Atom',
+  mcqs:[
+    {q:'The principal quantum number (n) describes:',opts:['The shape of an orbital','The energy level and distance from nucleus','The orientation of an orbital','The spin of an electron'],ans:1,exp:'n = 1, 2, 3... and indicates which main energy shell the electron occupies. Higher n = further from nucleus = higher energy.'},
+    {q:'The azimuthal quantum number (l) for an electron in the p subshell is:',opts:['0','1','2','3'],ans:1,exp:'l = 0 for s, 1 for p, 2 for d, 3 for f. The p subshell has l = 1.'},
+    {q:'The maximum number of electrons in the third principal energy level (n=3) is:',opts:['8','18','32','2'],ans:1,exp:'Maximum electrons in a shell = 2n². For n=3: 2×9 = 18 electrons.'},
+    {q:'Which of the following electron configurations is CORRECT for iron (Fe, Z=26)?',opts:['[Ar] 4s² 3d⁶','[Ar] 4s¹ 3d⁷','[Ar] 3d⁸','[Ne] 4s² 3d⁶'],ans:0,exp:'Iron: [Ar] 4s² 3d⁶. The Ar core (18 electrons) + 4s² + 3d⁶ = 26 electrons total.'},
+    {q:'The correct electron configuration of copper (Cu, Z=29) is:',opts:['[Ar] 4s² 3d⁹','[Ar] 4s¹ 3d¹⁰','[Ar] 4s² 3d¹⁰','[Ar] 3d¹¹'],ans:1,exp:'Cu is exceptional: [Ar] 4s¹ 3d¹⁰ — a fully-filled d subshell is extra stable, so one electron migrates from 4s to 3d.'},
+    {q:'Hund\'s rule states that electrons:',opts:['Fill lower energy orbitals first','Cannot have the same four quantum numbers','Occupy degenerate orbitals singly before pairing','All have the same spin'],ans:2,exp:'Hund\'s rule: electrons spread across degenerate (equal energy) orbitals with parallel spins before any pairing occurs.'},
+    {q:'The Pauli exclusion principle states that:',opts:['No two electrons in an atom can have the same four quantum numbers','Electrons fill the lowest energy orbitals first','Electrons spread across orbitals before pairing','Electrons move in circular orbits'],ans:0,exp:'Pauli exclusion principle: two electrons in the same orbital must have opposite spins — no two electrons share all four identical quantum numbers.'},
+    {q:'The quantum number that describes the orientation of an orbital in space is:',opts:['n (principal)','l (azimuthal)','mₗ (magnetic)','mₛ (spin)'],ans:2,exp:'The magnetic quantum number mₗ ranges from −l to +l and describes how the orbital is oriented in three-dimensional space.'},
+    {q:'How many orbitals are in the d subshell?',opts:['1','3','5','7'],ans:2,exp:'The d subshell has l=2, so mₗ = −2, −1, 0, +1, +2 → 5 orbitals, holding a maximum of 10 electrons.'},
+    {q:'The Aufbau principle states that:',opts:['Electrons fill orbitals in order of increasing energy','Electrons must pair before entering new orbitals','Electrons can have the same spin in one orbital','Electrons move in defined circular paths'],ans:0,exp:'Aufbau (German for "building up"): electrons are added to the lowest available energy orbital first.'},
+    {q:'The de Broglie wavelength of a particle is given by:',opts:['λ = mv/h','λ = h/mv','λ = hm/v','λ = mv²/h'],ans:1,exp:'de Broglie equation: λ = h/mv, where h = Planck\'s constant, m = mass, v = velocity.'},
+    {q:'In the Bohr model, electrons are assumed to move in:',opts:['Diffuse clouds around the nucleus','Fixed circular orbits at fixed energies','Elliptical orbits of varying energy','Random paths around the nucleus'],ans:1,exp:'Bohr\'s model treats electrons as moving in fixed circular orbits (energy levels) — later replaced by the quantum mechanical model.'},
+    {q:'The spin quantum number (mₛ) can only have values of:',opts:['0 and 1','+½ and −½','1 and −1','0 only'],ans:1,exp:'mₛ = +½ (spin up, ↑) or −½ (spin down, ↓). These are the only two allowed values.'},
+    {q:'Which electron configuration represents chromium (Cr, Z=24)?',opts:['[Ar] 4s² 3d⁴','[Ar] 4s¹ 3d⁵','[Ar] 3d⁶','[Ar] 4s² 3d³'],ans:1,exp:'Cr is exceptional: [Ar] 4s¹ 3d⁵ — a half-filled d subshell (3d⁵) is extra stable.'},
+    {q:'The shape of a p orbital is best described as:',opts:['Spherical','Dumbbell-shaped','Clover-shaped','Toroidal'],ans:1,exp:'p orbitals have a dumbbell (figure-eight) shape with two lobes oriented along an axis (x, y, or z).'},
+    {q:'The maximum number of electrons that can have quantum numbers n=2, l=1 is:',opts:['2','4','6','8'],ans:2,exp:'n=2, l=1 is the 2p subshell. It has 3 orbitals (mₗ = −1, 0, +1) × 2 electrons each = 6 electrons maximum.'},
+    {q:'A key difference between the Bohr model and the quantum mechanical model is that:',opts:['Bohr model uses quantum numbers','Quantum model has fixed circular orbits','Quantum model defines regions of probability (orbitals) not fixed paths','Bohr model applies only to multi-electron atoms'],ans:2,exp:'The quantum mechanical model replaces Bohr\'s fixed orbits with orbitals — probability regions where electrons are most likely to be found.'}
+  ],
+  keypoints:[
+    'Four quantum numbers describe each electron: n (energy level, 1,2,3…), l (subshell shape, 0 to n−1), mₗ (orbital orientation, −l to +l), mₛ (spin, +½ or −½).',
+    'Aufbau principle fills lowest energy orbitals first; Hund\'s rule fills degenerate orbitals singly before pairing; Pauli exclusion allows max 2 electrons (opposite spin) per orbital.',
+    'Cu ([Ar] 4s¹ 3d¹⁰) and Cr ([Ar] 4s¹ 3d⁵) break the expected Aufbau pattern because fully-filled and half-filled d subshells are extra stable.',
+    'Maximum electrons per shell = 2n²; per subshell: s=2, p=6, d=10, f=14.',
+    'de Broglie equation λ = h/mv shows that all matter has wave properties; for electrons this wave-particle duality replaces Bohr\'s circular orbit concept.'
+  ],
+  mistakes:[
+    'Writing Cu as [Ar] 4s² 3d⁹ instead of [Ar] 4s¹ 3d¹⁰ — this is the single most common trap for transition metals.',
+    'Confusing the Pauli exclusion principle with Hund\'s rule — Pauli limits electrons per orbital to 2 (opposite spin); Hund\'s controls how orbitals of equal energy are filled.',
+    'Forgetting that l ranges from 0 to n−1, not 0 to n — for n=3, l can be 0, 1, 2 (NOT 3).',
+    'Writing the Aufbau order wrong — students fill 3d before 4s; remember 4s fills BEFORE 3d but empties BEFORE 3d when forming ions.',
+    'Not explaining the Bohr vs quantum mechanical model difference clearly — just saying "quantum model is more accurate" without mentioning orbitals/probability clouds loses marks.'
+  ],
+  mnemonics:[
+    {title:'NALMS — Four Quantum Numbers',lines:['N — Principal quantum number (n): energy level','A — Azimuthal (l): shape of subshell','L — Location/orientation (mₗ): magnetic','M — mₛ: spin (+½ or −½)','S — Summarised: n, l, mₗ, mₛ'],note:'"Never Allow Lazy Men to Sleep" — NALMS. Four quantum numbers in order.'},
+    {title:'APH — Three Filling Rules',lines:['A — Aufbau: fill lowest energy first','P — Pauli: max 2 electrons per orbital, opposite spin','H — Hund\'s: singly fill degenerate orbitals first'],note:'"A Proper Home" — APH. Rules that govern how electrons fill orbitals.'}
+  ],
+  tricks:[
+    'Cu and Cr configurations appear in EVERY exam — memorise [Ar]4s¹3d¹⁰ for Cu and [Ar]4s¹3d⁵ for Cr. Examiners always list [Ar]4s²3d⁹ as a wrong option to trap students.',
+    'Quantum number validity questions: check all four rules simultaneously — if n=3, l cannot be 3; if l=2, mₗ cannot be 3. Any violation = invalid combination.',
+    'Section B theory question always asks: "State the four quantum numbers and give all allowed values" — write each one separately with the rule for allowed values.',
+    'De Broglie calculation: examiners give mass in grams not kg — convert to kg before substituting. h = 6.626 × 10⁻³⁴ J·s.',
+    'Bohr vs quantum model essay question: mention (1) fixed orbit vs probability cloud, (2) defined path vs uncertainty principle, (3) works only for hydrogen vs multi-electron systems.'
+  ]
+},
+{
+  id:'t5', num:'05', title:'Chemical Bonding',
+  mcqs:[
+    {q:'Which type of bond forms when electrons are completely transferred from one atom to another?',opts:['Covalent bond','Ionic bond','Metallic bond','Hydrogen bond'],ans:1,exp:'Ionic bonds involve the transfer of electrons from a metal (loses electrons) to a non-metal (gains electrons), forming oppositely charged ions.'},
+    {q:'The shape of the water molecule (H₂O) according to VSEPR theory is:',opts:['Linear','Trigonal planar','Bent (V-shaped)','Tetrahedral'],ans:2,exp:'H₂O has 2 bonding pairs and 2 lone pairs around oxygen — lone pairs push bonding pairs closer together, giving a bent shape (~104.5°).'},
+    {q:'The hybridisation of carbon in methane (CH₄) is:',opts:['sp','sp²','sp³','sp³d'],ans:2,exp:'Carbon in CH₄ forms 4 equivalent single bonds by mixing 1 s and 3 p orbitals → sp³ hybridisation, giving tetrahedral geometry.'},
+    {q:'Which molecule has a zero dipole moment despite having polar bonds?',opts:['H₂O','NH₃','CO₂','HCl'],ans:2,exp:'CO₂ is linear — the two C=O dipoles point in exactly opposite directions and cancel out, giving a net dipole moment of zero.'},
+    {q:'According to VSEPR, a molecule with 3 bonding pairs and 0 lone pairs has which geometry?',opts:['Trigonal pyramidal','Tetrahedral','Trigonal planar','Bent'],ans:2,exp:'3 bonding pairs, 0 lone pairs → trigonal planar (e.g., BF₃). Bond angle = 120°.'},
+    {q:'Hydrogen bonding occurs between:',opts:['Any two hydrogen atoms','H bonded to N, O, or F and a lone pair on N, O, or F','Any polar molecules','H and carbon in hydrocarbons'],ans:1,exp:'Hydrogen bonding requires H covalently bonded to a highly electronegative atom (N, O, F) interacting with a lone pair on another N, O, or F.'},
+    {q:'What is the bond angle in a tetrahedral molecule?',opts:['90°','109.5°','120°','180°'],ans:1,exp:'Tetrahedral geometry (e.g., CH₄) has 4 equal bond angles of 109.5°.'},
+    {q:'The correct order of intermolecular forces from weakest to strongest is:',opts:['H-bonding < dipole-dipole < van der Waals','van der Waals < dipole-dipole < H-bonding','dipole-dipole < van der Waals < H-bonding','H-bonding < van der Waals < dipole-dipole'],ans:1,exp:'Van der Waals (London dispersion) are weakest, then dipole-dipole, then hydrogen bonds are the strongest intermolecular forces.'},
+    {q:'The Lewis structure of NH₃ shows nitrogen with:',opts:['3 bonding pairs and 1 lone pair','4 bonding pairs and 0 lone pairs','2 bonding pairs and 2 lone pairs','3 bonding pairs and 0 lone pairs'],ans:0,exp:'Nitrogen in NH₃ forms 3 N-H bonds (3 bonding pairs) and retains 1 lone pair — giving trigonal pyramidal geometry.'},
+    {q:'Which bonding type is responsible for the high boiling point of water?',opts:['Ionic bonding','Metallic bonding','Hydrogen bonding','Van der Waals forces'],ans:2,exp:'Water molecules form strong hydrogen bonds (O−H···O) with each other, requiring much more energy to separate than expected for such a small molecule.'},
+    {q:'An ionic compound conducts electricity:',opts:['Only as a solid','Only in solution or when molten','In all states','Never'],ans:1,exp:'Ionic compounds need mobile ions to conduct electricity — ions are fixed in the solid lattice but free to move in solution or molten state.'},
+    {q:'The hybridisation of carbon in ethene (C₂H₄) is:',opts:['sp³','sp²','sp','sp³d'],ans:1,exp:'Each carbon in C₂H₄ forms 3 sigma bonds (2 C-H + 1 C-C) and one pi bond. 1s + 2p → sp² hybridisation. Geometry is trigonal planar.'},
+    {q:'Which of these molecules has sp hybridisation at each carbon?',opts:['CH₄','C₂H₄','C₂H₂','C₂H₆'],ans:2,exp:'Acetylene (C₂H₂) has a carbon-carbon triple bond. Each C forms 2 sigma bonds → sp hybridisation, linear geometry (180°).'},
+    {q:'Metallic bonding is described as:',opts:['Electron transfer between atoms','Sharing of electrons between two atoms','A sea of delocalised electrons surrounding positive ion cores','Attraction between opposite charges'],ans:2,exp:'In metallic bonding, valence electrons are delocalised across the entire metal lattice — this explains conductivity, malleability and ductility.'},
+    {q:'Lattice energy is the energy:',opts:['Required to melt an ionic solid','Released when gaseous ions combine to form one mole of ionic crystal','Required to dissolve an ionic compound','Released when electrons are added to a gaseous atom'],ans:1,exp:'Lattice energy is the energy released when gaseous cations and anions come together to form the crystal lattice.'},
+    {q:'Which molecule has a trigonal pyramidal shape?',opts:['BF₃','CO₂','NH₃','H₂O'],ans:2,exp:'NH₃ has 3 bonding pairs + 1 lone pair → trigonal pyramidal. The lone pair pushes bonding pairs slightly inward. Bond angle ≈ 107°.'},
+    {q:'A polar covalent bond forms when:',opts:['Electrons are equally shared','Electrons are completely transferred','Electrons are unequally shared due to electronegativity difference','Two identical atoms bond'],ans:2,exp:'Polar covalent bond: unequal electron sharing creates partial positive (δ+) and partial negative (δ−) charges on the bonded atoms.'}
+  ],
+  keypoints:[
+    'VSEPR shapes: linear (2 BP), trigonal planar (3 BP), tetrahedral (4 BP), trigonal pyramidal (3 BP + 1 LP), bent (2 BP + 2 LP) — lone pairs reduce bond angles.',
+    'Hybridisation correlates directly with geometry: sp=linear(180°), sp²=trigonal planar(120°), sp³=tetrahedral(109.5°).',
+    'Hydrogen bonding occurs only when H is directly bonded to F, O, or N — this explains water\'s anomalously high boiling point and surface tension.',
+    'CO₂ is linear with polar bonds but ZERO net dipole — symmetry causes the bond dipoles to cancel. This is a favourite MCQ trap.',
+    'Ionic compounds conduct electricity only when dissolved or molten — solid ionic compounds cannot conduct because ions are fixed in the lattice.'
+  ],
+  mistakes:[
+    'Confusing molecular geometry with electron geometry — NH₃ has tetrahedral electron geometry but trigonal pyramidal molecular geometry because the lone pair is not counted in shape.',
+    'Drawing CO₂ as bent (copying from H₂O) — CO₂ is linear because carbon has NO lone pairs; H₂O is bent because oxygen has TWO lone pairs.',
+    'Saying CO₂ is polar because C=O bonds are polar — the molecule is nonpolar because the symmetrical linear shape causes dipole cancellation.',
+    'Confusing intermolecular and intramolecular forces — hydrogen bonds are intermolecular (between molecules), not the O-H covalent bond inside the molecule.',
+    'Mixing up hybridisation: students assign sp³ to all carbon compounds — C₂H₄ is sp², C₂H₂ is sp. Count sigma bonds to determine hybridisation.'
+  ],
+  mnemonics:[
+    {title:'VSEPR Shapes — "Liz Told Tom To Be"',lines:['Li(near) — 2 bonding pairs (180°)','Tri(gonal planar) — 3 BP (120°)','Tet(rahedral) — 4 BP (109.5°)','Tri(gonal pyramidal) — 3 BP + 1 LP','Be(nt) — 2 BP + 2 LP'],note:'"Liz Told Tom To Be" — Linear, Trigonal planar, Tetrahedral, Trigonal pyramidal, Bent.'},
+    {title:'sp Hybridisation Memory',lines:['sp → 1s+1p → 2 orbitals → LINEAR (180°)','sp² → 1s+2p → 3 orbitals → TRIANGLE (120°)','sp³ → 1s+3p → 4 orbitals → TETRAHEDRON (109.5°)'],note:'"1,2,3 match p orbitals to shape corners" — as p number goes up, add one corner to the shape.'}
+  ],
+  tricks:[
+    'CO₂ zero dipole moment is tested almost every year — the trap answer is "CO₂ is polar because C=O is polar." Always check for symmetry.',
+    'For FUHAS health sciences, hydrogen bonding in water is linked to biology — expect theory questions like "why does ice float?" (hydrogen bonds create open lattice structure, making ice less dense than liquid water).',
+    'Lewis structure drawing in Section B: always count valence electrons first, then distribute. Common mistakes come from not counting correctly: O has 6, N has 5, C has 4, H has 1.',
+    'Ionic vs covalent identification MCQ: ionic = metal + nonmetal; covalent = two nonmetals. But examiners add NH₄Cl (ionic despite no metal) as a trap.',
+    'Lattice energy questions pair with ionic bond stability — higher charge and smaller ion = higher lattice energy. Compare NaCl vs MgO (MgO has higher lattice energy due to 2+ and 2−).'
+  ]
+},
+{
+  id:'t6', num:'06', title:'Radioactivity',
+  mcqs:[
+    {q:'Which type of radiation has the highest penetrating power?',opts:['Alpha radiation','Beta radiation','Gamma radiation','X-rays'],ans:2,exp:'Gamma radiation has the highest penetrating power — it can pass through thick concrete and requires lead or very thick steel to block it.'},
+    {q:'Which type of radiation has the highest ionising power?',opts:['Gamma radiation','Beta radiation','Alpha radiation','Neutron radiation'],ans:2,exp:'Alpha particles are large and highly charged (2+ charge), causing intense ionisation in matter even though they cannot penetrate far.'},
+    {q:'In the nuclear equation ²³⁸₉₂U → ²³⁴₉₀Th + ?, the missing particle is:',opts:['⁰₋₁e (beta)','²₁H (deuteron)','⁴₂He (alpha)','¹₀n (neutron)'],ans:2,exp:'Mass: 238 = 234 + 4 ✓; Atomic number: 92 = 90 + 2 ✓ → ⁴₂He (alpha particle). Alpha decay reduces mass by 4 and atomic number by 2.'},
+    {q:'The half-life of a radioactive substance is:',opts:['The time for all atoms to decay','The time for half the atoms to decay','The time for one atom to decay','Twice the decay constant'],ans:1,exp:'Half-life (t½) is the time required for exactly half of the radioactive nuclei in a sample to undergo decay.'},
+    {q:'A radioactive sample has a half-life of 8 days. What fraction remains after 24 days?',opts:['1/4','1/8','1/16','1/2'],ans:1,exp:'24 days = 3 half-lives. (½)³ = 1/8. After three half-lives, only 1/8 of the original sample remains.'},
+    {q:'Nuclear fission involves:',opts:['Two light nuclei joining to form a heavier nucleus','A heavy nucleus splitting into two lighter nuclei','Alpha particle emission from a nucleus','Beta decay of a neutron'],ans:1,exp:'Nuclear fission = splitting of a heavy nucleus (e.g., ²³⁵U) into two smaller nuclei, releasing enormous energy.'},
+    {q:'Nuclear fusion involves:',opts:['A heavy nucleus splitting apart','Two light nuclei combining to form a heavier nucleus','Alpha decay of uranium','Beta emission from carbon'],ans:1,exp:'Nuclear fusion = joining of two light nuclei (e.g., ²H + ³H → ⁴He) to form a heavier nucleus — this powers the sun.'},
+    {q:'Beta (β) radiation consists of:',opts:['Helium nuclei','High energy photons','Fast-moving electrons','Neutrons'],ans:2,exp:'Beta particles are high-energy electrons (β⁻) emitted from the nucleus when a neutron converts to a proton.'},
+    {q:'Which isotope is commonly used in thyroid imaging and cancer treatment?',opts:['¹⁴C','⁹⁹ᵐTc','¹³¹I','²³⁸U'],ans:2,exp:'Iodine-131 (¹³¹I) is specifically taken up by the thyroid gland — used both for diagnostic imaging and treatment of thyroid cancer.'},
+    {q:'Gamma radiation can be blocked most effectively by:',opts:['A sheet of paper','A few mm of aluminium','Lead or thick concrete','Thin plastic'],ans:2,exp:'Gamma rays are blocked only by dense materials — lead and thick concrete are the standard shields. Paper stops alpha; aluminium stops beta.'},
+    {q:'In a nuclear decay equation, the sum of mass numbers and atomic numbers must:',opts:['Increase on the product side','Decrease on the product side','Remain equal on both sides','Change by the mass of the emitted particle'],ans:2,exp:'Nuclear equations obey conservation laws — the total mass number and total atomic number must be equal on both sides.'},
+    {q:'The biological hazard of ionising radiation is primarily due to:',opts:['Heat production','Mutation of DNA and damage to living cells','Reduction of blood pressure','Increased metabolic rate'],ans:1,exp:'Ionising radiation damages living tissue by breaking chemical bonds and causing mutations in DNA, potentially leading to cancer.'},
+    {q:'If a 80g sample of a radioactive element has a half-life of 5 years, how much remains after 15 years?',opts:['40g','20g','10g','5g'],ans:2,exp:'15 years = 3 half-lives. 80g → 40g → 20g → 10g. Answer: 10g remaining.'},
+    {q:'Natural radioactivity is different from artificial radioactivity in that:',opts:['Natural radioactivity involves only gamma rays','Artificial radioactivity is induced by bombarding nuclei with particles','Natural radioactivity requires a reactor','Artificial radioactivity occurs spontaneously'],ans:1,exp:'Natural radioactivity occurs spontaneously in unstable nuclei. Artificial radioactivity is induced by bombarding stable nuclei with particles.'},
+    {q:'Alpha particles are identical to:',opts:['A hydrogen nucleus','A helium-4 nucleus','A proton','A neutron'],ans:1,exp:'Alpha particles consist of 2 protons + 2 neutrons — identical to a helium-4 (⁴₂He) nucleus.'},
+    {q:'Which of these is a medical application of radioactivity?',opts:['Solar energy generation','Food preservation only','Radiotherapy for cancer using gamma rays','Making nuclear weapons'],ans:2,exp:'Gamma radiation is used in radiotherapy to destroy cancer cells. Radioactive isotopes like ⁶⁰Co are used to irradiate tumours.'},
+    {q:'The decay constant (λ) and half-life (t½) are related by:',opts:['λ = t½ / 0.693','λ = 0.693 / t½','λ = t½ × 0.693','λ = 1/t½²'],ans:1,exp:'λ = 0.693/t½ (where 0.693 = ln 2). A shorter half-life means a larger decay constant — faster decay.'}
+  ],
+  keypoints:[
+    'Three radiation types: alpha (⁴₂He, low penetration, high ionisation), beta (electron, medium), gamma (photon, highest penetration, lowest ionisation).',
+    'In nuclear equations, mass number and atomic number must both be conserved on both sides of the equation.',
+    'Half-life formula: N = N₀ × (½)^(t/t½) — after n half-lives, the amount remaining is N₀/2ⁿ.',
+    'Fission = splitting heavy nucleus (e.g. U-235) releasing energy; Fusion = combining light nuclei (e.g. H isotopes) releasing even more energy.',
+    'At FUHAS, medical applications are always examinable: ¹³¹I for thyroid, ⁹⁹ᵐTc for bone/organ scans, ⁶⁰Co gamma for cancer radiotherapy.'
+  ],
+  mistakes:[
+    'Confusing penetrating and ionising power — alpha has HIGH ionising power but LOW penetrating power; gamma is the opposite.',
+    'Making errors in nuclear equations by not balancing BOTH the mass number and the atomic number separately.',
+    'Calculating half-life by dividing the amount by 2 once regardless of number of half-lives — use the formula (½)ⁿ for n half-lives.',
+    'Confusing fission and fusion — students mix up which releases more energy or which involves light vs heavy nuclei.',
+    'Not linking radioactivity to health sciences context — FUHAS expects you to mention DNA damage, cancer risk, and medical uses in theory answers.'
+  ],
+  mnemonics:[
+    {title:'AGB — Three Radiations (Penetrating Power)',lines:['A — Alpha: stopped by paper (lowest penetration, highest ionisation)','G — Gamma: stopped by lead (highest penetration, lowest ionisation)','B — Beta: stopped by aluminium (in between)'],note:'"Any Good Book" — AGB. Goes in order of increasing penetrating power: A < B < G.'},
+    {title:'FISH — Fission vs Fusion',lines:['FI — FIssion: split (splits into pieces)','SH — fuSion: SHove together (combine)'],note:'"FISH" — FI splits, SH combines. Fission splits heavy; Fusion joins light.'}
+  ],
+  tricks:[
+    'Penetrating vs ionising power MCQ: examiners always switch them around. Memorise: ionising ∝ 1/penetrating. Alpha = most ionising, least penetrating; gamma = least ionising, most penetrating.',
+    'Half-life calculation: first calculate how many half-lives have passed (time ÷ t½), then apply (½)ⁿ. Don\'t try to solve in one step.',
+    'FUHAS theory questions on radioactivity always include "state the biological hazards" — mention DNA mutation, cancer development, radiation sickness, genetic damage.',
+    'Nuclear equation balancing: practice working backwards — given the parent and daughter nucleus, identify the emitted particle by subtracting atomic numbers and mass numbers.',
+    'Medical isotope questions: ¹³¹I = thyroid (iodine goes to thyroid naturally), ⁹⁹ᵐTc = general organ imaging (technetium is versatile), ⁶⁰Co = cancer therapy. Memorise these three pairs.'
+  ]
+},
+{
+  id:'t7', num:'07', title:'Properties of Gases',
+  mcqs:[
+    {q:'The ideal gas equation is:',opts:['PV = RT','PV = nRT','P = nRT/V only','PV = nRTm'],ans:1,exp:'PV = nRT where P = pressure, V = volume, n = moles, R = gas constant, T = temperature in Kelvin.'},
+    {q:'Boyle\'s Law states that at constant temperature, the pressure of a gas is:',opts:['Directly proportional to its volume','Inversely proportional to its volume','Equal to its volume','Independent of its volume'],ans:1,exp:'Boyle\'s Law: P ∝ 1/V at constant T and n. If pressure doubles, volume halves.'},
+    {q:'What is the volume of 2 moles of ideal gas at STP? (STP: 0°C, 1 atm)',opts:['22.4 L','11.2 L','44.8 L','5.6 L'],ans:2,exp:'At STP, 1 mol of ideal gas = 22.4 L. So 2 mol = 2 × 22.4 = 44.8 L.'},
+    {q:'Charles\'s Law states that at constant pressure:',opts:['Volume is inversely proportional to temperature','Volume is directly proportional to absolute temperature','Pressure is proportional to temperature','Volume is constant'],ans:1,exp:'Charles\'s Law: V ∝ T (in Kelvin) at constant P. A gas expands when heated at constant pressure.'},
+    {q:'Convert 27°C to Kelvin:',opts:['27 K','246 K','300 K','327 K'],ans:2,exp:'K = °C + 273. So 27 + 273 = 300 K. Always convert to Kelvin before any gas law calculation.'},
+    {q:'A gas occupies 5L at 2 atm. What volume does it occupy at 4 atm (constant T)?',opts:['10 L','2.5 L','20 L','1.25 L'],ans:1,exp:'Boyle\'s Law: P₁V₁ = P₂V₂. 2×5 = 4×V₂. V₂ = 10/4 = 2.5 L.'},
+    {q:'Dalton\'s Law of partial pressures states:',opts:['Each gas occupies the full volume separately','The total pressure = sum of individual partial pressures','Partial pressure = total pressure × molar mass','Gas pressure is independent of composition'],ans:1,exp:'Dalton\'s Law: P_total = P₁ + P₂ + P₃ + ... Each gas exerts its own pressure independently.'},
+    {q:'The value of R in the ideal gas equation (in L·atm/mol·K) is:',opts:['8.314','0.0821','22.4','1.987'],ans:1,exp:'R = 0.0821 L·atm/mol·K when using L and atm. R = 8.314 J/mol·K when using SI units (Pa, m³).'},
+    {q:'Real gases deviate most from ideal behaviour at:',opts:['High temperature and low pressure','Low temperature and high pressure','Low temperature and low pressure','High temperature and high pressure'],ans:1,exp:'At low temperature (molecules slow, attractive forces matter more) and high pressure (molecules close together, volume of molecules matters) — ideal assumptions break down.'},
+    {q:'The kinetic molecular theory assumes that gas molecules have:',opts:['Significant volume','Attractive forces between them','Perfectly elastic collisions','Variable speeds at constant temperature'],ans:2,exp:'KMT assumes: molecules have negligible volume, no intermolecular forces, and undergo perfectly elastic collisions.'},
+    {q:'The combined gas law is expressed as:',opts:['P₁V₁/T₁ = P₂V₂/T₂','P₁V₁ = P₂V₂','V₁/T₁ = V₂/T₂','PV = nRT'],ans:0,exp:'The combined gas law combines Boyle\'s and Charles\'s laws: P₁V₁/T₁ = P₂V₂/T₂ (for fixed amount of gas).'},
+    {q:'Gay-Lussac\'s Law states that at constant volume:',opts:['P ∝ V','P ∝ 1/T','P ∝ T','V ∝ T'],ans:2,exp:'Gay-Lussac\'s Law: P ∝ T (Kelvin) at constant volume. Increasing temperature increases pressure in a fixed container.'},
+    {q:'The mole fraction of gas A in a mixture is calculated as:',opts:['nA × n_total','nA / n_total','P_A / n_total','M_A / M_total'],ans:1,exp:'Mole fraction χ_A = n_A/n_total. It has no units and all mole fractions in a mixture sum to 1.'},
+    {q:'Calculate the pressure of 0.5 mol of gas in a 10L container at 27°C. (R=0.0821 L·atm/mol·K)',opts:['1.23 atm','0.82 atm','2.47 atm','0.41 atm'],ans:0,exp:'PV=nRT → P = nRT/V = 0.5 × 0.0821 × 300/10 = 12.315/10 = 1.23 atm.'},
+    {q:'The van der Waals equation corrects for real gases by accounting for:',opts:['Temperature changes only','Volume of gas molecules (b) and intermolecular attractions (a)','Kinetic energy differences only','Number of moles only'],ans:1,exp:'Van der Waals adds two corrections: \'a\' corrects for intermolecular attractions; \'b\' corrects for the volume occupied by gas molecules.'},
+    {q:'At constant temperature and pressure, equal volumes of all gases contain:',opts:['Equal masses','Equal numbers of molecules','Equal molar masses','Equal kinetic energies'],ans:1,exp:'Avogadro\'s Law: equal volumes of gases at same T and P contain equal numbers of molecules (and therefore equal moles).'},
+    {q:'Which gas law is used to derive the ideal gas equation from Boyle\'s and Charles\'s laws?',opts:['Dalton\'s Law','Avogadro\'s Law','Gay-Lussac\'s Law','Henry\'s Law'],ans:1,exp:'Avogadro\'s Law (V ∝ n) combined with Boyle\'s (V ∝ 1/P) and Charles\'s (V ∝ T) gives V ∝ nT/P → PV = nRT.'}
+  ],
+  keypoints:[
+    'PV = nRT is the ideal gas equation — R = 0.0821 L·atm/mol·K (or 8.314 J/mol·K); always convert temperature to Kelvin (K = °C + 273).',
+    'At STP (0°C, 1 atm), one mole of any ideal gas occupies exactly 22.4 L — this is a fact you must memorise.',
+    'Combined gas law: P₁V₁/T₁ = P₂V₂/T₂ — used when any of P, V, or T changes while n stays constant.',
+    'Real gases deviate from ideal behaviour at LOW temperature and HIGH pressure — van der Waals equation corrects for molecular volume (b) and attractions (a).',
+    'Dalton\'s Law: P_total = sum of all partial pressures; mole fraction χ = n_i/n_total; partial pressure = χ × P_total.'
+  ],
+  mistakes:[
+    'Using temperature in Celsius instead of Kelvin in gas law calculations — ALWAYS convert: K = °C + 273.',
+    'Using the wrong value of R — use 0.0821 L·atm/mol·K when pressure is in atm and volume in litres; use 8.314 J/mol·K for SI units.',
+    'Applying Boyle\'s Law when temperature also changes — use combined gas law whenever T, P, and V all change.',
+    'At STP, assuming standard conditions are 25°C, 1 atm — STP is 0°C (273 K), 1 atm. 25°C, 1 bar is SATP (standard ambient).',
+    'Forgetting to convert mL to L in PV=nRT — students substitute 500 mL instead of 0.5 L and get answers 1000 times too large.'
+  ],
+  mnemonics:[
+    {title:'BCGA — Gas Laws',lines:['B — Boyle\'s: P↑ V↓ (inverse, constant T)','C — Charles\'s: T↑ V↑ (direct, constant P)','G — Gay-Lussac\'s: T↑ P↑ (direct, constant V)','A — Avogadro\'s: n↑ V↑ (direct, constant T,P)'],note:'"Because Chemistry Gets Awesome" — BCGA. Four gas laws with their relationships.'},
+    {title:'PINT — Ideal Gas Equation',lines:['P — Pressure','I — Is equal to','N — n (moles) × R (gas constant)','T — Times Temperature (in Kelvin)'],note:'"A PINT of gas" — PV = nRT. Never forget the units of R match the units of P and V you use.'}
+  ],
+  tricks:[
+    'Always check units FIRST in gas law questions — if P is in Pa and V in m³, use R = 8.314; if atm and L, use R = 0.0821. Wrong R = wrong answer.',
+    'FUHAS-style CBT questions give you 3 knowns and ask for the 4th using PV=nRT — isolate the unknown algebraically before substituting numbers.',
+    'Temperature conversion trap: examiners write 27°C, students substitute 27 instead of 300 K. Always add 273 immediately when you see °C in a gas question.',
+    'Theory question derivation: "Derive PV=nRT from Boyle\'s and Charles\'s Laws" — show P∝1/V, V∝T, V∝n → combine → V∝nT/P → introduce R → PV=nRT.',
+    'Deviation from ideal behaviour question: always state BOTH conditions (low T AND high P) — stating only one gives half marks.'
+  ]
+},
+{
+  id:'t8', num:'08', title:'Acids, Bases and Salts',
+  mcqs:[
+    {q:'According to the Arrhenius definition, an acid is a substance that:',opts:['Donates a proton (H⁺) in aqueous solution','Accepts an electron pair','Produces OH⁻ ions in solution','Produces H⁺ ions in aqueous solution'],ans:3,exp:'Arrhenius acid produces H⁺ (or H₃O⁺) ions in aqueous solution. Arrhenius base produces OH⁻ ions.'},
+    {q:'According to the Brønsted-Lowry theory, a base is:',opts:['An electron pair acceptor','A proton donor','A proton acceptor','A hydroxide ion producer'],ans:2,exp:'Brønsted-Lowry base accepts a proton (H⁺). This definition is broader than Arrhenius and covers non-aqueous systems.'},
+    {q:'A Lewis acid is defined as:',opts:['A proton donor','A proton acceptor','An electron pair acceptor','An electron pair donor'],ans:2,exp:'Lewis acid accepts an electron pair (electrophile). Lewis base donates an electron pair. This is the broadest acid-base definition.'},
+    {q:'What is the pH of a 0.01 M HCl solution?',opts:['1','2','3','4'],ans:1,exp:'HCl is a strong acid → [H⁺] = 0.01 M = 10⁻². pH = −log(10⁻²) = 2.'},
+    {q:'If the pH of a solution is 3, what is its pOH?',opts:['11','3','14','7'],ans:0,exp:'pH + pOH = 14 (at 25°C). pOH = 14 − 3 = 11.'},
+    {q:'The conjugate base of H₂SO₄ is:',opts:['SO₄²⁻','HSO₄⁻','H₃SO₄⁺','OH⁻'],ans:1,exp:'H₂SO₄ donates one H⁺ to give HSO₄⁻. The conjugate base is formed by removing one H⁺ from the acid.'},
+    {q:'A buffer solution resists changes in pH because it contains:',opts:['A strong acid and strong base','A weak acid and its conjugate base (or weak base and conjugate acid)','Distilled water and a salt','An excess of H⁺ ions'],ans:1,exp:'A buffer pair consists of a weak acid (to react with added base) and its conjugate base (to react with added acid) — maintaining nearly constant pH.'},
+    {q:'The Henderson-Hasselbalch equation is:',opts:['pH = pKa − log([A⁻]/[HA])','pH = pKa + log([A⁻]/[HA])','pH = pKb + log([HA]/[A⁻])','pH = −log([H⁺] × [A⁻])'],ans:1,exp:'Henderson-Hasselbalch: pH = pKa + log([A⁻]/[HA]). When [A⁻] = [HA], pH = pKa.'},
+    {q:'A solution of CH₃COONa (sodium acetate) in water is:',opts:['Acidic','Neutral','Basic','Amphoteric'],ans:2,exp:'CH₃COO⁻ hydrolyses in water to produce OH⁻ — salt of weak acid + strong base gives a basic solution.'},
+    {q:'The normal pH range of human blood is:',opts:['6.8–7.0','7.0–7.2','7.35–7.45','7.5–8.0'],ans:2,exp:'Blood pH is tightly maintained at 7.35–7.45. Values outside this range (acidosis or alkalosis) are life-threatening.'},
+    {q:'Which of these is a strong acid?',opts:['CH₃COOH','HF','H₂SO₄','H₂CO₃'],ans:2,exp:'H₂SO₄ (sulphuric acid) is a strong acid — it fully dissociates in water. The others are weak acids (partial dissociation).'},
+    {q:'The Ka expression for the weak acid CH₃COOH ⇌ CH₃COO⁻ + H⁺ is:',opts:['Ka = [CH₃COOH] / ([CH₃COO⁻][H⁺])','Ka = [CH₃COO⁻][H⁺] / [CH₃COOH]','Ka = [H⁺]² / [CH₃COOH]','Ka = [CH₃COO⁻] / [H⁺]'],ans:1,exp:'Ka = [products]/[reactants] = [CH₃COO⁻][H⁺]/[CH₃COOH]. Pure solids and solvents (water) are excluded from the expression.'},
+    {q:'A solution with pH 3 is how many times more acidic than one with pH 5?',opts:['2 times','10 times','100 times','1000 times'],ans:2,exp:'Each pH unit represents a 10-fold change in [H⁺]. pH 3 vs pH 5 is a 2-unit difference → 10² = 100 times more acidic.'},
+    {q:'The buffer system that maintains blood pH is:',opts:['Acetic acid/acetate','Carbonic acid/bicarbonate (H₂CO₃/HCO₃⁻)','Phosphoric acid/phosphate only','Ammonia/ammonium'],ans:1,exp:'The bicarbonate buffer system (H₂CO₃/HCO₃⁻) is the primary blood buffer — the lungs regulate CO₂ while kidneys regulate HCO₃⁻.'},
+    {q:'Hydrolysis of NH₄Cl gives a solution that is:',opts:['Basic','Neutral','Acidic','Amphoteric'],ans:2,exp:'NH₄Cl is a salt of weak base (NH₃) + strong acid (HCl). NH₄⁺ hydrolyses to produce H⁺ → acidic solution.'},
+    {q:'Which acid-base theory is the most comprehensive (broadest)?',opts:['Arrhenius theory','Brønsted-Lowry theory','Lewis theory','All are equal'],ans:2,exp:'Lewis theory is broadest — it covers all Arrhenius and Brønsted-Lowry acids/bases and also includes cases with no proton transfer (e.g. BF₃ + NH₃).'},
+    {q:'Calculate the pH of a solution with [H⁺] = 10⁻⁹ M:',opts:['5','7','9','11'],ans:2,exp:'pH = −log[H⁺] = −log(10⁻⁹) = 9. This is a basic solution (pH > 7).'}
+  ],
+  keypoints:[
+    'Three acid-base theories in order of increasing scope: Arrhenius (aqueous H⁺/OH⁻) → Brønsted-Lowry (proton donor/acceptor) → Lewis (electron pair donor/acceptor).',
+    'pH = −log[H⁺]; pOH = −log[OH⁻]; pH + pOH = 14 at 25°C. For strong acids: [H⁺] = molarity directly.',
+    'Buffer = weak acid + conjugate base. Henderson-Hasselbalch: pH = pKa + log([A⁻]/[HA]). Blood buffer = H₂CO₃/HCO₃⁻ maintaining pH 7.35–7.45.',
+    'Salt hydrolysis: acid salt (weak base + strong acid) → acidic; basic salt (weak acid + strong base) → basic; neutral salt (strong acid + strong base) → neutral.',
+    'Ka measures acid strength — larger Ka = stronger acid = more dissociation. pH of weak acid = ½(pKa − log C).'
+  ],
+  mistakes:[
+    'Confusing Lewis acid with Lewis base — students say Lewis acid DONATES electrons; it actually ACCEPTS an electron pair (it is an electrophile).',
+    'Forgetting pH + pOH = 14 — students calculate pOH = −log[OH⁻] from scratch when pH + pOH = 14 is faster and simpler.',
+    'When calculating pH of weak acid using Ka, using the full quadratic instead of the simplification: [H⁺] ≈ √(Ka × C) when Ka << C.',
+    'Saying CH₃COONa is acidic because it contains sodium acetate and acetic acid is an acid — the solution is actually BASIC because acetate ion hydrolyses.',
+    'For FUHAS health science exams, not connecting buffer systems to physiology — always link blood buffer to lung (CO₂ regulation) and kidney (HCO₃⁻ regulation).'
+  ],
+  mnemonics:[
+    {title:'ABL — Three Acid-Base Theories',lines:['A — Arrhenius: H⁺/OH⁻ (Aqueous only)','B — Brønsted-Lowry: proton donor/acceptor (Broader)','L — Lewis: electron pair (Largest scope)'],note:'"All Best Lecturers" — ABL. From narrowest to broadest: A → B → L.'},
+    {title:'SWAN — Salt Hydrolysis',lines:['S — Strong acid + Strong base → Neutral salt','W — Weak acid + strong base → basic (Wife = basic/gentle)','A — strong Acid + weak base → Acidic salt','N — Neutralisation gives the salt type'],note:'"SWAN" — Strong+strong=Neutral, Weak acid salt=basic, strong Acid+weak base=Acidic.'}
+  ],
+  tricks:[
+    'FUHAS health sciences twist: every buffer or pH question should be linked to a body system — mention acidosis (blood pH < 7.35) and alkalosis (blood pH > 7.45) in any blood-related theory.',
+    'pH comparison MCQ: "pH 3 is X times more acidic than pH 5" — always compute 10^(difference in pH). 10² = 100. Students often answer "2 times."',
+    'Conjugate pair identification: conjugate base = acid minus one H⁺; conjugate acid = base plus one H⁺. Write it out step by step to avoid errors.',
+    'Henderson-Hasselbalch trap: when [A⁻] = [HA], log(1) = 0, so pH = pKa. Examiners ask "at what condition does pH = pKa?" — answer: equal concentrations of acid and conjugate base.',
+    'Lewis acid/base often appears as MCQ: "BF₃ acts as a Lewis acid because boron has an empty orbital to accept an electron pair." Memorise BF₃, AlCl₃ as Lewis acids; NH₃, H₂O as Lewis bases.'
+  ]
+},
+{
+  id:'t9', num:'09', title:'Equilibrium and Thermodynamics',
+  mcqs:[
+    {q:'Le Chatelier\'s principle states that when a system at equilibrium is disturbed:',opts:['It permanently changes to a new state','It shifts to counteract the disturbance and restore equilibrium','It stops reacting','Temperature always increases'],ans:1,exp:'Le Chatelier\'s principle: a system at equilibrium responds to any stress by shifting in the direction that opposes that stress.'},
+    {q:'In the reaction N₂ + 3H₂ ⇌ 2NH₃, increasing pressure will:',opts:['Shift equilibrium to the left','Shift equilibrium to the right','Have no effect','Reduce the temperature'],ans:1,exp:'Increasing pressure shifts equilibrium towards the side with fewer moles of gas. Left has 4 mol gas; right has 2 mol → shifts right.'},
+    {q:'For the reaction 2SO₂ + O₂ ⇌ 2SO₃ (exothermic), increasing temperature will:',opts:['Increase SO₃ yield','Shift equilibrium to the left (decrease SO₃)','Have no effect on equilibrium','Only affect rate, not position'],ans:1,exp:'Increasing temperature favours the endothermic (reverse) reaction. Since forward reaction is exothermic, equilibrium shifts left, reducing SO₃ yield.'},
+    {q:'The equilibrium constant expression Kc for N₂ + 3H₂ ⇌ 2NH₃ is:',opts:['Kc = [N₂][H₂]³/[NH₃]²','Kc = [NH₃]²/([N₂][H₂]³)','Kc = [NH₃]/([N₂][H₂])','Kc = [N₂]²[H₂]⁶/[NH₃]⁴'],ans:1,exp:'Kc = [products]^stoich / [reactants]^stoich = [NH₃]²/([N₂][H₂]³). Pure liquids and solids are NOT included.'},
+    {q:'The First Law of Thermodynamics states:',opts:['Entropy of the universe always increases','Energy cannot be created or destroyed, only converted','At absolute zero, entropy is zero','ΔG < 0 for spontaneous reactions'],ans:1,exp:'The First Law is the Law of Conservation of Energy: energy is neither created nor destroyed — only converted from one form to another. ΔU = q + w.'},
+    {q:'The Second Law of Thermodynamics states:',opts:['Energy is conserved in all processes','Entropy of the universe increases in spontaneous processes','Entropy = zero at 0 K','All reactions reach equilibrium'],ans:1,exp:'The Second Law: for any spontaneous process, the total entropy of the universe increases (ΔS_universe > 0).'},
+    {q:'Gibbs free energy equation is:',opts:['ΔG = ΔH + TΔS','ΔG = ΔH − TΔS','ΔG = TΔS − ΔH','ΔG = ΔH / TΔS'],ans:1,exp:'ΔG = ΔH − TΔS. If ΔG < 0, the reaction is spontaneous. If ΔG > 0, non-spontaneous. If ΔG = 0, at equilibrium.'},
+    {q:'A reaction is ALWAYS spontaneous when:',opts:['ΔH > 0 and ΔS > 0','ΔH < 0 and ΔS < 0','ΔH < 0 and ΔS > 0','ΔH > 0 and ΔS < 0'],ans:2,exp:'When ΔH < 0 (exothermic) and ΔS > 0 (entropy increases), ΔG = ΔH − TΔS is always negative regardless of temperature → always spontaneous.'},
+    {q:'The Haber process for NH₃ production uses high pressure because:',opts:['It increases temperature','It shifts equilibrium to the right (fewer moles of gas)','It increases the activation energy','It makes the catalyst work faster'],ans:1,exp:'N₂ + 3H₂ → 2NH₃: 4 mol gas → 2 mol gas. High pressure favours the side with fewer gas molecules — the products.'},
+    {q:'If Kc >> 1 for a reaction, it means:',opts:['Reactants are favoured at equilibrium','Products are favoured at equilibrium','The reaction is at equilibrium','The reaction is non-spontaneous'],ans:1,exp:'Kc >> 1 means the equilibrium position lies far to the right — products predominate. Kc << 1 means reactants predominate.'},
+    {q:'Entropy (ΔS) is positive when:',opts:['A gas condenses to liquid','A solid dissolves into solution','Temperature decreases','A reaction releases heat'],ans:1,exp:'Dissolving a solid increases disorder (more particles in solution, more arrangements possible) → ΔS > 0. Condensation and freezing decrease entropy.'},
+    {q:'The Third Law of Thermodynamics states:',opts:['Energy is conserved','Entropy of the universe increases','Entropy of a perfect crystal at 0 K is zero','ΔG < 0 for spontaneous processes'],ans:2,exp:'Third Law: the entropy of a perfect crystalline substance at absolute zero (0 K) is zero. This provides a reference point for entropy calculations.'},
+    {q:'Adding a catalyst to a reaction at equilibrium:',opts:['Shifts equilibrium to the right','Shifts equilibrium to the left','Increases the rate of both forward and reverse reactions equally','Changes the value of Kc'],ans:2,exp:'A catalyst lowers activation energy for BOTH forward and reverse reactions equally — it speeds up reaching equilibrium but does NOT change the equilibrium position or Kc.'},
+    {q:'The relationship ΔG° = −RT ln K means that when ΔG° < 0:',opts:['K < 1','K = 1','K > 1','K = 0'],ans:2,exp:'When ΔG° < 0, −RT ln K < 0 → ln K > 0 → K > 1. A negative standard Gibbs free energy means products are favoured.'},
+    {q:'In the Contact process for H₂SO₄, increasing temperature above the optimum:',opts:['Increases SO₃ yield','Has no effect','Decreases SO₃ yield (shifts reverse endothermic direction)','Increases pressure'],ans:2,exp:'The forward reaction (2SO₂ + O₂ → 2SO₃) is exothermic. Too high a temperature shifts equilibrium backwards, reducing yield.'},
+    {q:'Which condition makes a reaction spontaneous at HIGH temperature only?',opts:['ΔH < 0, ΔS < 0','ΔH > 0, ΔS > 0','ΔH < 0, ΔS > 0','ΔH > 0, ΔS < 0'],ans:1,exp:'When ΔH > 0 and ΔS > 0, ΔG = ΔH − TΔS becomes negative only when TΔS > ΔH, i.e., at sufficiently high temperature.'},
+    {q:'The equilibrium constant Kp is related to Kc by:',opts:['Kp = Kc (RT)^Δn','Kp = Kc / RT','Kp = Kc only','Kp = Kc + Δn(RT)'],ans:0,exp:'Kp = Kc(RT)^Δn, where Δn = moles of gaseous products − moles of gaseous reactants.'}
+  ],
+  keypoints:[
+    'Le Chatelier\'s principle: any stress (concentration, pressure, temperature change) shifts equilibrium to oppose that change.',
+    'Kc = [products]^n / [reactants]^n — pure solids and pure liquids are NEVER included in the expression.',
+    'ΔG = ΔH − TΔS: if ΔG < 0 → spontaneous; if ΔG > 0 → non-spontaneous; if ΔG = 0 → system at equilibrium.',
+    'Three laws of thermodynamics: 1st = energy conservation (ΔU = q+w); 2nd = entropy of universe increases; 3rd = entropy = 0 at 0 K for perfect crystal.',
+    'Catalyst does NOT change Kc, Kp, or equilibrium position — it only speeds up how quickly equilibrium is reached.'
+  ],
+  mistakes:[
+    'Including pure solids or liquids in the Kc expression — e.g., for CaCO₃(s) ⇌ CaO(s) + CO₂(g), Kc = [CO₂] only; solids are excluded.',
+    'Thinking a catalyst shifts the equilibrium position — it does not; it equally increases the rate of forward and reverse reactions.',
+    'Confusing ΔH and ΔS signs in the spontaneity table — drawing out the 4 combinations (ΔH+/−, ΔS+/−) in exam helps avoid confusion.',
+    'Saying "increasing temperature always increases product yield" — for exothermic reactions it shifts equilibrium BACKWARDS, reducing yield.',
+    'Confusing the three laws of thermodynamics — examiners ask "state the second law" and students write the first law answer.'
+  ],
+  mnemonics:[
+    {title:'LEQ — Le Chatelier Response',lines:['L — Less (the system shifts to produce Less of what was added)','E — Equilibrium is maintained','Q — Quickly counteracts the stress'],note:'"LEQ" — Le Chatelier\'s equilibrium counteracts stress. Increase [A] → reaction shifts to consume A.'},
+    {title:'HENS — ΔG Spontaneity',lines:['H — ΔH negative (exothermic) = releases heat','E — Entropy positive (ΔS > 0) = disorder increases','N — Negative ΔG always → spontaneous','S — Spontaneous when: −ΔH AND +ΔS simultaneously'],note:'"HENS lay eggs spontaneously" — when both ΔH<0 and ΔS>0, reaction is ALWAYS spontaneous.'}
+  ],
+  tricks:[
+    'Haber process question always appears in Section B: state Le Chatelier and apply it to N₂ + 3H₂ ⇌ 2NH₃ — discuss pressure (high = right), temperature (forward is exothermic so low T favours products but compromise 400-500°C for rate), and catalyst (Fe).',
+    'Kc expression trap: for heterogeneous equilibrium, never put solid or liquid concentrations in the expression. E.g., Fe₃O₄(s) + H₂(g) ⇌ FeO(s) + H₂O(g): Kc = [H₂O]/[H₂].',
+    'ΔG° = −RT ln K MCQ: if K > 1, then ln K > 0, then −RT(positive) < 0 → ΔG° < 0 → spontaneous. Connect these logically.',
+    'Temperature effect on equilibrium always specifies direction — for MCQ: "increase T for exothermic reaction?" → shifts left → decreases product → Kc decreases.',
+    'Three laws of thermodynamics ordered question: First=energy conservation, Second=entropy increases in universe, Third=entropy=0 at 0K. Never mix them up.'
+  ]
+},
+{
+  id:'t10', num:'10', title:'Chemical Kinetics',
+  mcqs:[
+    {q:'The rate of a chemical reaction is defined as:',opts:['The amount of product formed','The change in concentration of reactant or product per unit time','The activation energy of the reaction','The equilibrium constant value'],ans:1,exp:'Reaction rate = change in concentration / change in time. Units are typically mol/L/s or mol dm⁻³ s⁻¹.'},
+    {q:'For a reaction A → B, the rate law is: Rate = k[A]². The order of the reaction with respect to A is:',opts:['0','1','2','3'],ans:2,exp:'The exponent of [A] in the rate law is the order with respect to A. Here the exponent is 2, so the reaction is second order with respect to A.'},
+    {q:'The units of the rate constant k for a second-order reaction are:',opts:['mol/L/s','mol⁻¹L/s','s⁻¹','mol/L'],ans:1,exp:'For second-order reactions, k has units of mol⁻¹ L s⁻¹ (or L mol⁻¹ s⁻¹). Units depend on reaction order.'},
+    {q:'Which of the following does NOT affect the rate of a chemical reaction?',opts:['Temperature','Concentration of reactants','Catalyst','Equilibrium constant (Kc)'],ans:3,exp:'Kc is the equilibrium constant — it measures where equilibrium lies, not how fast it is reached. It is not a factor affecting reaction rate.'},
+    {q:'According to the Arrhenius equation, increasing temperature:',opts:['Decreases the rate constant k','Increases the rate constant k exponentially','Has no effect on k','Decreases activation energy'],ans:1,exp:'Arrhenius equation k = Ae^(−Ea/RT): as T increases, the exponent becomes less negative → k increases exponentially → faster reaction.'},
+    {q:'Activation energy is best defined as:',opts:['The energy released in a reaction','The minimum energy colliding molecules must have for a reaction to occur','The energy stored in chemical bonds','The energy at equilibrium'],ans:1,exp:'Activation energy (Ea) is the minimum kinetic energy that colliding reactant molecules must possess for successful bond breaking and reaction.'},
+    {q:'A catalyst increases reaction rate by:',opts:['Increasing temperature','Providing an alternative pathway with lower activation energy','Increasing the concentration of reactants','Shifting the equilibrium position'],ans:1,exp:'A catalyst provides an alternative reaction mechanism with a lower activation energy — more molecules have sufficient energy to react → faster rate.'},
+    {q:'If [A] doubles and the rate quadruples, the order with respect to A is:',opts:['1','2','3','4'],ans:1,exp:'Rate ∝ [A]^n. If 2^n = 4, then n = 2. The reaction is second order with respect to A.'},
+    {q:'The overall order of a reaction with rate = k[A][B]² is:',opts:['1','2','3','4'],ans:2,exp:'Overall order = sum of all exponents = 1 (for A) + 2 (for B) = 3. Third-order overall.'},
+    {q:'A homogeneous catalyst is one that:',opts:['Is a solid surface','Is in the same phase as the reactants','Is not consumed in the reaction','Has no effect on activation energy'],ans:1,exp:'Homogeneous catalyst: same phase as reactants (e.g., both in solution). Heterogeneous catalyst: different phase (e.g., solid catalyst, gas reactants).'},
+    {q:'Surface area affects reaction rate because:',opts:['It changes the nature of reactants','It changes the temperature','Greater surface area increases the frequency of effective collisions','It lowers activation energy'],ans:2,exp:'Smaller particle size → greater surface area → more reactant molecules exposed → more frequent collisions → faster rate.'},
+    {q:'The Arrhenius equation is written as:',opts:['k = RT/Ea','k = Ae^(−Ea/RT)','k = Ae^(Ea/RT)','k = Ea/RT'],ans:1,exp:'Arrhenius equation: k = Ae^(−Ea/RT). A = frequency factor; Ea = activation energy; R = gas constant; T = temperature in Kelvin.'},
+    {q:'For a zero-order reaction, the rate:',opts:['Depends on concentration of reactant squared','Is proportional to concentration','Is independent of concentration','Doubles when concentration doubles'],ans:2,exp:'Zero-order reaction: Rate = k[A]⁰ = k (constant). The rate does not change with concentration.'},
+    {q:'Increasing concentration of reactants increases rate because:',opts:['It lowers activation energy','It increases the frequency of collisions between reactant molecules','It changes the products formed','It shifts the equilibrium'],ans:1,exp:'Higher concentration → more molecules per unit volume → more frequent collisions → greater probability of effective (successful) collisions → faster rate.'},
+    {q:'A reaction has rate = k[A]¹. The units of k are:',opts:['mol⁻¹ L s⁻¹','s⁻¹','mol L⁻¹ s⁻¹','L mol⁻¹ s⁻¹'],ans:1,exp:'For first-order reaction: Rate (mol/L/s) = k × [A](mol/L). So k = Rate/[A] = (mol/L/s)/(mol/L) = s⁻¹.'},
+    {q:'Which statement about catalysts is CORRECT?',opts:['Catalysts are always consumed in reactions','Catalysts are recovered unchanged at the end of the reaction','Catalysts change Kc','Catalysts only work at high temperatures'],ans:1,exp:'Catalysts participate in the mechanism but are regenerated at the end — they are not permanently consumed, which is why small amounts work.'},
+    {q:'The rate-determining step in a reaction mechanism is the:',opts:['Fastest step','Step with highest activation energy (slowest step)','First step always','Last step always'],ans:1,exp:'The rate-determining step is the slowest step in the mechanism — it has the highest activation energy and limits the overall reaction rate.'}
+  ],
+  keypoints:[
+    'Rate law: Rate = k[A]^m[B]^n — exponents are determined experimentally, NOT from the balanced equation (except for elementary steps).',
+    'Units of k depend on order: zero-order = mol/L/s; first-order = s⁻¹; second-order = L/mol/s.',
+    'Five factors affecting reaction rate: concentration, temperature, surface area, catalyst, nature of reactants.',
+    'Arrhenius equation k = Ae^(−Ea/RT) — catalyst lowers Ea; temperature increases k exponentially.',
+    'Rate-determining step = slowest step in mechanism; it controls the overall rate and is the step with the highest activation energy.'
+  ],
+  mistakes:[
+    'Reading the order from the balanced equation instead of from the rate law — order is ONLY determined from the rate law or experimental data, NOT from stoichiometric coefficients.',
+    'Getting units of k wrong — students always write mol/L/s regardless of order. Memorise: 0th order = mol/L/s; 1st order = s⁻¹; 2nd order = L/mol/s.',
+    'Confusing reaction rate with rate constant — rate changes with concentration; rate constant k only changes with temperature.',
+    'Thinking a catalyst changes Kc or the equilibrium position — a catalyst only speeds up reaching equilibrium; it does not change where equilibrium lies.',
+    'When [A] triples and rate increases 9 times, students say 3rd order — but 3² = 9, so it is 2nd order, not 3rd.'
+  ],
+  mnemonics:[
+    {title:'CTSC — Factors Affecting Rate',lines:['C — Concentration (more = faster)','T — Temperature (higher = faster)','S — Surface area (larger = faster)','C — Catalyst (lowers Ea, speeds up)'],note:'"Come To Study Chemistry" — CTSC. Four main factors. Nature of reactants is the 5th.'},
+    {title:'ORDER TRICK — Rate Law Doubles',lines:['0th order: rate stays SAME when [A] doubles','1st order: rate DOUBLES when [A] doubles','2nd order: rate QUADRUPLES when [A] doubles','3rd order: rate × 8 when [A] doubles'],note:'"0=same, 1=double, 2=quadruple" — match the power of 2 to the order.'}
+  ],
+  tricks:[
+    'Section B theory: "State five factors that affect rate of reaction and explain each" — this appears almost every year. Write all five with a reason for each one.',
+    'Order determination MCQ: "when [A] doubles, rate increases from 4 to 16" — calculate ratio: 16/4 = 4 = 2ⁿ → n = 2 (second order). Always divide rates first.',
+    'Arrhenius equation application: "why does a catalyst increase rate?" — answer must mention LOWER ACTIVATION ENERGY, not just "increases rate".',
+    'Homogeneous vs heterogeneous catalyst: examiners ask for examples — homogeneous: NO(g) in SO₂ oxidation; heterogeneous: Fe(s) in Haber process, Pt/Pd in catalytic converters.',
+    'Rate-determining step question: if mechanism given in steps, identify the step with the highest activation energy (usually stated or described as "slow") — this controls overall rate.'
+  ]
+},
+{
+  id:'t11', num:'11', title:'Electrochemistry',
+  mcqs:[
+    {q:'In a galvanic (voltaic) cell, oxidation occurs at the:',opts:['Cathode','Anode','Salt bridge','Electrolyte'],ans:1,exp:'Anode = oxidation (loss of electrons). Cathode = reduction (gain of electrons). Remember: AN OX, RED CAT (ANode = OXidation, REDuction at CAThode).'},
+    {q:'The standard cell EMF is calculated as:',opts:['E°cell = E°anode − E°cathode','E°cell = E°cathode − E°anode','E°cell = E°cathode + E°anode','E°cell = E°cathode × E°anode'],ans:1,exp:'E°cell = E°cathode − E°anode. The cathode always has the more positive standard reduction potential in a spontaneous cell.'},
+    {q:'In the Daniel cell, which metal undergoes oxidation?',opts:['Copper','Zinc','Both','Neither'],ans:1,exp:'In the Daniel cell (Zn|ZnSO₄||CuSO₄|Cu), zinc is oxidised at the anode (loses electrons) and copper is reduced at the cathode.'},
+    {q:'Faraday\'s First Law of Electrolysis states that the mass of substance deposited is:',opts:['Proportional to current only','Inversely proportional to charge','Directly proportional to the quantity of electricity passed','Independent of current'],ans:2,exp:'Faraday\'s First Law: mass deposited (m) ∝ charge (Q = It). More charge = more substance deposited.'},
+    {q:'The formula for Faraday\'s law of electrolysis is:',opts:['m = MIt/nF','m = nFt/MI','m = nMF/It','m = nM/FIt'],ans:0,exp:'m = MIt/(nF) where M = molar mass, I = current (A), t = time (s), n = number of electrons per ion, F = 96485 C/mol.'},
+    {q:'Faraday\'s constant (F) is approximately:',opts:['6.022 × 10²³ C','96485 C/mol','8.314 J/mol·K','1.6 × 10⁻¹⁹ C'],ans:1,exp:'Faraday\'s constant = 96485 C/mol (approximately 96500 C/mol) — it is the charge per mole of electrons.'},
+    {q:'During electrolysis of aqueous NaCl (brine), what is produced at the cathode?',opts:['Chlorine gas','Sodium metal','Hydrogen gas','Oxygen gas'],ans:2,exp:'At the cathode, water is reduced to give H₂ and OH⁻: 2H₂O + 2e⁻ → H₂ + 2OH⁻. Sodium ions are not discharged in preference to water.'},
+    {q:'During electrolysis of brine, what is produced at the anode?',opts:['Hydrogen gas','Chlorine gas','Oxygen gas','Sodium metal'],ans:1,exp:'At the anode, Cl⁻ ions are preferentially discharged over OH⁻ in concentrated solution: 2Cl⁻ → Cl₂ + 2e⁻.'},
+    {q:'A salt bridge in a galvanic cell serves to:',opts:['Carry electrons between half-cells','Complete the circuit by allowing ion flow while preventing solution mixing','Provide the electrolyte','Increase the voltage'],ans:1,exp:'The salt bridge maintains electrical neutrality in each half-cell by allowing ions to flow between them, completing the circuit.'},
+    {q:'Corrosion of iron is an electrochemical process because:',opts:['Iron reacts with acid only','It involves galvanic cells at the metal surface (anodic and cathodic areas)','It requires electricity','It is a simple combustion reaction'],ans:1,exp:'Corrosion is electrochemical: different regions of the iron surface act as anode (iron oxidised: Fe → Fe²⁺ + 2e⁻) and cathode (O₂ reduced).'},
+    {q:'The electrochemical series lists metals in order of:',opts:['Increasing atomic mass','Decreasing density','Increasing standard reduction potential','Increasing reactivity only'],ans:2,exp:'The electrochemical series lists elements in order of increasing standard electrode (reduction) potential. More negative E° = more easily oxidised.'},
+    {q:'Calculate the mass of silver deposited when 2A flows for 1 hour through AgNO₃ solution. (Ag=108, n=1, F=96500)',opts:['4.0g','8.07g','16.1g','2.0g'],ans:1,exp:'m = MIt/nF = 108 × 2 × 3600 / (1 × 96500) = 777600/96500 ≈ 8.07g.'},
+    {q:'In electrolysis, the electrode connected to the positive terminal of the power supply is the:',opts:['Cathode','Anode','Salt bridge','Reference electrode'],ans:1,exp:'In electrolysis, the anode is positive (connected to + terminal) and the cathode is negative.'},
+    {q:'The standard hydrogen electrode (SHE) has a standard reduction potential of:',opts:['+1.00 V','-1.00 V','0.00 V','7.00 V'],ans:2,exp:'The SHE is defined as the reference electrode with E° = 0.00 V. All other electrode potentials are measured relative to it.'},
+    {q:'Electroplating uses electrolysis to:',opts:['Generate electricity from chemical reactions','Deposit a thin layer of one metal onto another object','Separate metals from their ores','Produce gases from solutions'],ans:1,exp:'In electroplating, the object to be plated is the cathode — metal ions in solution are reduced and deposited as a thin layer on the object.'},
+    {q:'If E°cell is positive, the cell reaction is:',opts:['Non-spontaneous','At equilibrium','Spontaneous','Endothermic always'],ans:2,exp:'Positive E°cell means ΔG° = −nFE° is negative → spontaneous reaction. A galvanic cell produces electricity because E°cell > 0.'},
+    {q:'During electrolysis of CuSO₄ with copper electrodes (for copper refining), at the anode:',opts:['Copper is deposited','Oxygen is evolved','Copper dissolves (Cu → Cu²⁺ + 2e⁻)','Hydrogen is evolved'],ans:2,exp:'With copper anodes, the copper electrode itself dissolves (oxidised), continuously replenishing Cu²⁺ ions — this is the basis of copper refining.'}
+  ],
+  keypoints:[
+    'Galvanic cell: anode = oxidation (negative terminal), cathode = reduction (positive terminal). E°cell = E°cathode − E°anode.',
+    'Faraday\'s law: m = MIt/(nF) where F = 96485 C/mol, I = current in amperes, t = time in seconds, n = electrons per ion, M = molar mass.',
+    'Electrolysis of brine: cathode → H₂ gas; anode → Cl₂ gas; NaOH formed in solution. This is industrially important.',
+    'Standard electrode potential: more negative = more easily oxidised (more reactive); more positive = more easily reduced.',
+    'Corrosion is an electrochemical process: Fe is oxidised at anode areas → rust; prevented by painting, galvanising (Zn coating), sacrificial anode.'
+  ],
+  mistakes:[
+    'Mixing up anode and cathode definitions — in galvanic cells, anode is negative; in electrolytic cells, anode is positive (connected to + power supply). But BOTH: anode = oxidation.',
+    'In Faraday\'s law, forgetting to convert time to seconds — students use minutes or hours directly; always convert to seconds (1 hr = 3600 s).',
+    'Saying SHE has E° = +1.00 V — the standard hydrogen electrode by definition has E° = 0.00 V exactly.',
+    'In electrolysis of brine, saying sodium metal is produced at the cathode — in aqueous solution, H⁺ from water is reduced preferentially to give H₂.',
+    'Forgetting to include n (number of electrons) in Faraday\'s law — for Ag⁺ + e⁻ → Ag, n=1; for Cu²⁺ + 2e⁻ → Cu, n=2. Using n=1 for copper is a common error.'
+  ],
+  mnemonics:[
+    {title:'AN OX RED CAT',lines:['AN OX — ANode = OXidation','RED CAT — REDuction = CAThode'],note:'Universal electrochemistry memory tool. Works for both galvanic and electrolytic cells.'},
+    {title:'MINT — Faraday\'s Law',lines:['M — Molar mass (M)','I — Current in amperes (I)','N — Number of electrons (n)','T — Time in seconds (t)'],note:'"MINT" reminds you of the variables in m = MIt/nF. Write them all before substituting.'}
+  ],
+  tricks:[
+    'Section B Daniel cell question: always draw the diagram with Zn anode (left, −) and Cu cathode (right, +), show electron flow from Zn to Cu through external wire, and ion flow through salt bridge.',
+    'Faraday\'s law calculation: examiners almost always give time in hours or minutes — immediately convert to seconds. Write t = 1 hr = 3600 s before anything else.',
+    'E°cell = E°cathode − E°anode trap: if they list E° values for two half-cells, you must identify which is cathode (higher/more positive E°) and which is anode (lower/more negative E°).',
+    'Electrolysis discharge order MCQ: at cathode, metals are discharged in order of standard reduction potential (most positive first); at anode, anions discharged in order (halides before OH⁻).',
+    'Corrosion explanation in theory: always state (1) iron forms anode areas, (2) iron is oxidised, (3) moisture + O₂ acts as electrolyte, (4) hydroxide ions react with Fe²⁺ to form rust. Prevention: galvanise, paint, sacrificial anode.'
+  ]
+},
+{
+  id:'t12', num:'12', title:'Solutions and Colligative Properties',
+  mcqs:[
+    {q:'Colligative properties depend on:',opts:['The nature (identity) of the solute','The number of solute particles in solution','The molar mass of the solvent','The colour of the solution'],ans:1,exp:'Colligative properties depend only on the NUMBER of dissolved particles (molecules or ions), not on the chemical identity of the solute.'},
+    {q:'Which of these is NOT a colligative property?',opts:['Vapour pressure lowering','Boiling point elevation','Osmotic pressure','Electrical conductivity'],ans:3,exp:'Electrical conductivity depends on the nature of the solute (ionic vs covalent), not just the number of particles. The four colligative properties are: VP lowering, BP elevation, FP depression, osmotic pressure.'},
+    {q:'Osmotic pressure is calculated using:',opts:['π = nRT','π = MRT','π = M/RT','π = CRT where C is mass concentration'],ans:1,exp:'π = MRT where M = molarity (mol/L), R = 0.0821 L·atm/mol·K, T = temperature in Kelvin.'},
+    {q:'Boiling point elevation (ΔTb) is calculated as:',opts:['ΔTb = kb × M (molarity)','ΔTb = kb × m (molality)','ΔTb = kb × mole fraction','ΔTb = kb / m'],ans:1,exp:'ΔTb = kb × m where kb is the boiling point elevation constant and m is MOLALITY (mol/kg of solvent), not molarity.'},
+    {q:'Molality is defined as:',opts:['Moles of solute per litre of solution','Moles of solute per kilogram of solvent','Grams of solute per litre of solution','Moles of solute per mole of solvent'],ans:1,exp:'Molality (m) = moles of solute / mass of solvent in kg. Unlike molarity, it does not change with temperature because mass (not volume) is used.'},
+    {q:'A 0.9% NaCl solution is used as IV fluid because it is:',opts:['Hypotonic to blood','Hypertonic to blood','Isotonic to blood','Pure water equivalent'],ans:2,exp:'Normal saline (0.9% NaCl) has an osmotic pressure equal to that of blood plasma — isotonic solution does not cause cells to shrink (crenation) or swell (lysis).'},
+    {q:'When a red blood cell is placed in distilled water, it will:',opts:['Shrink due to plasmolysis','Remain unchanged','Swell and burst (lyse) due to osmosis','Lose colour'],ans:2,exp:'Distilled water is hypotonic to blood cells. Water moves into the cell by osmosis, causing the cell to swell and eventually burst (haemolysis).'},
+    {q:'Raoult\'s Law states that the vapour pressure of a solution is:',opts:['Equal to the solute vapour pressure','Greater than that of the pure solvent','Equal to the mole fraction of solvent × vapour pressure of pure solvent','Independent of solute concentration'],ans:2,exp:'Raoult\'s Law: P_solution = χ_solvent × P°_solvent. Adding solute reduces the mole fraction of solvent, lowering the vapour pressure.'},
+    {q:'Freezing point depression means that a solution:',opts:['Freezes at a higher temperature than the pure solvent','Freezes at a lower temperature than the pure solvent','Does not freeze','Freezes at the same temperature as pure solvent'],ans:1,exp:'Dissolving a solute disrupts the formation of the crystal structure, requiring a lower temperature to freeze. ΔTf = kf × m.'},
+    {q:'Which solution has the highest osmotic pressure?',opts:['0.1 M glucose','0.1 M NaCl','0.1 M CaCl₂','0.1 M sucrose'],ans:2,exp:'Osmotic pressure depends on particle count. CaCl₂ → Ca²⁺ + 2Cl⁻ = 3 particles per formula unit. 0.1 M CaCl₂ produces 0.3 M particles — highest among these.'},
+    {q:'Osmosis is defined as:',opts:['Movement of solute from high to low concentration','Movement of solvent through a semi-permeable membrane from low to high solute concentration','Movement of water against its concentration gradient','Random movement of particles'],ans:1,exp:'Osmosis is the net movement of solvent (water) through a semi-permeable membrane from the region of low solute concentration to high solute concentration.'},
+    {q:'Mole fraction is defined as:',opts:['Moles of component / total moles in mixture','Mass of component / total mass','Moles of solute / volume','Moles × molar mass'],ans:0,exp:'Mole fraction χ_A = n_A / n_total. It is dimensionless and all mole fractions in a mixture sum to 1.'},
+    {q:'Why does antifreeze (ethylene glycol) lower the freezing point of water in car radiators?',opts:['It is a strong electrolyte','It dissolves and lowers the freezing point by freezing point depression','It is a better solvent','It increases water\'s boiling point only'],ans:1,exp:'Ethylene glycol (non-electrolyte) dissolves in water, increasing the number of solute particles and depressing the freezing point.'},
+    {q:'The van\'t Hoff factor (i) for NaCl in dilute solution is approximately:',opts:['1','1.5','2','3'],ans:2,exp:'NaCl dissociates into Na⁺ + Cl⁻ = 2 particles. The van\'t Hoff factor i ≈ 2 for NaCl in dilute solution, meaning colligative effects are doubled.'},
+    {q:'Hypertonic solution causes red blood cells to:',opts:['Swell','Burst','Shrink (crenation)','Divide'],ans:2,exp:'Hypertonic solution has higher solute concentration than inside the cell. Water leaves the cell by osmosis → cell shrinks and shrivels (crenation).'},
+    {q:'Calculate the osmotic pressure of 0.5 M glucose solution at 27°C. (R = 0.0821 L·atm/mol·K)',opts:['12.3 atm','24.6 atm','6.2 atm','0.5 atm'],ans:0,exp:'π = MRT = 0.5 × 0.0821 × 300 = 12.315 ≈ 12.3 atm.'},
+    {q:'Which concentration unit is temperature-independent?',opts:['Molarity (M)','Mole fraction and molality','% w/v','Normality'],ans:1,exp:'Molality (m) uses mass of solvent (kg), and mole fraction uses moles — neither involves volume, so both are independent of temperature.'}
+  ],
+  keypoints:[
+    'Four colligative properties: vapour pressure lowering (Raoult\'s law), boiling point elevation (ΔTb = kb×m), freezing point depression (ΔTf = kf×m), osmotic pressure (π = MRT).',
+    'Colligative properties depend on the NUMBER of particles — electrolytes produce more particles (van\'t Hoff factor i > 1) and have greater colligative effects than non-electrolytes.',
+    'Osmosis: water moves from hypotonic (dilute) to hypertonic (concentrated) through a semi-permeable membrane. Isotonic = same concentration as blood cells → no net osmosis.',
+    '0.9% NaCl (normal saline) is isotonic with blood — used as IV fluid to avoid haemolysis (from hypotonic) or crenation (from hypertonic) of blood cells.',
+    'Molality (mol/kg solvent) is used in colligative property calculations — not molarity — because molality is temperature-independent.'
+  ],
+  mistakes:[
+    'Using molarity instead of molality in ΔTb and ΔTf calculations — the formula requires molality (mol/kg of SOLVENT), not molarity (mol/L of solution).',
+    'Forgetting the van\'t Hoff factor for electrolytes — NaCl gives 2 particles, CaCl₂ gives 3 particles; a 0.1 M CaCl₂ solution behaves like 0.3 M for colligative purposes.',
+    'Confusing hypertonic and hypotonic — hypertonic = more solute = cells shrink; hypotonic = less solute = cells swell. Students swap these in exams.',
+    'In osmotic pressure calculation, substituting temperature in Celsius instead of Kelvin in π = MRT.',
+    'Saying osmosis depends on the nature of the solute — osmosis (and all colligative properties) depend on particle NUMBER, not chemical identity.'
+  ],
+  mnemonics:[
+    {title:'VBFO — Four Colligative Properties',lines:['V — Vapour pressure lowering','B — Boiling point elevation','F — Freezing point depression','O — Osmotic pressure'],note:'"Very Big Fat Okra" — VBFO. All four colligative properties in order.'},
+    {title:'HypoHyperIso — Tonicity',lines:['HYPO — less solute outside → water IN → cell SWELLS','ISO — equal concentration → NO change','HYPER — more solute outside → water OUT → cell SHRINKS'],note:'"HyPO = Puff up; HyPER = PerPer (shrink away)" — remember by direction of water flow.'}
+  ],
+  tricks:[
+    'FUHAS health sciences exam always connects colligative properties to medicine: osmotic pressure → kidney function; tonicity → IV fluid choice; osmosis → dehydration. Always include clinical applications in theory.',
+    'Electrolyte vs non-electrolyte trap: "which has greater boiling point elevation — 0.1 M NaCl or 0.1 M glucose?" NaCl wins because it gives 2 particles (i=2) vs glucose 1 particle (i=1). Effective concentration for NaCl = 0.2 m.',
+    'Raoult\'s Law vapour pressure questions: the more solute added, the lower the vapour pressure. P_solution is always LESS than P°_solvent. If they ask which solution has the lowest vapour pressure, pick the one with more (or more dissociating) solute.',
+    'Osmotic pressure formula π = MRT uses MOLARITY (M), not molality — this is different from ΔTb and ΔTf formulas which use molality. Students confuse these.',
+    'Van\'t Hoff factor: for non-electrolytes i=1; for NaCl i=2; for MgCl₂ i=3; for AlCl₃ i=4. Examiners ask "which electrolyte gives the greatest depression of freezing point at equal molar concentration?" — highest i wins.'
+  ]
+}
+];
+
+/* ═══════════════════════════════════════════
+   SUPABASE
+═══════════════════════════════════════════ */
+var SUPABASE_URL = "https://yhrkrinvvqapwzevhvkl.supabase.co";
+var SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlocmtyaW52dnFhcHd6ZXZodmtsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk0OTk3MDMsImV4cCI6MjA5NTA3NTcwM30.bq6-4DJ24dMzlv5hi1bFydQewmIBZmPxu8jwoZQo1a8";
+var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+/* ═══════════════════════════════════════════
+   QUOTES
+═══════════════════════════════════════════ */
+var QUOTES = [
+  {text:"Chemistry is not just a subject — it is the language of life itself. Every reaction you master brings you closer to healing the world.", by:"Zenith Empire"},
+  {text:"The student who studies like no one is watching will score like everyone is watching. FUHAS expects champions — be one.", by:"Magnus AI"},
+  {text:"Small molecules, big dreams. From atoms to medicine — every formula you know is a patient you can save one day.", by:"Zenith Empire"},
+  {text:"A mole of effort today = 6.022 × 10²³ reasons to succeed tomorrow. Your breakthrough is one study session away.", by:"Magnus AI"},
+  {text:"No danfo shortcut in chemistry. Balance the equation. Convert the units. Do the work. That is the Zenith Empire way.", by:"Zenith Empire"},
+  {text:"Other students are sleeping. You are here studying electrochemistry. That is exactly why you will be different. Keep going.", by:"Magnus AI"}
+];
+
+/* ═══════════════════════════════════════════
+   GLOBAL STATE
+═══════════════════════════════════════════ */
+var CU = null;
+var studiedMap = {};
+var practiceMap = {};
+var currentTopicIdx = 0;
+
+var PS = { topicIdx:0, qs:[], qi:0, score:0, done:false };
+var CBT = { qs:[], qi:0, answers:[], timeLimit:30, left:1800, timer:null };
+var selectedTime = 30;
+
+/* ═══════════════════════════════════════════
+   SCREEN ROUTER
+═══════════════════════════════════════════ */
+function show(id) {
+  var all = document.querySelectorAll('.screen');
+  for (var i=0;i<all.length;i++) all[i].classList.remove('active');
+  var el = document.getElementById('screen-'+id);
+  if (el) {
+    el.classList.add('active');
+    // Scroll the inner body back to top, not window
+    var body = el.querySelector('.screen-body');
+    if (body) body.scrollTop = 0;
+    var examBody = el.querySelector('.cbt-exam-body');
+    if (examBody) examBody.scrollTop = 0;
+  }
+}
+function gotoDash()     { show('dashboard'); }
+function gotoStudy()    { buildStudyGrid(); show('study'); }
+function gotoPractice() { buildPracticeGrid(); show('practice'); }
+function gotoCBTPre()   { show('cbt-pre'); }
+
+/* ═══════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════ */
+function toast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 2800);
+}
+
+/* ═══════════════════════════════════════════
+   AUTH
+═══════════════════════════════════════════ */
+function switchAuthTab(tab) {
+  document.getElementById('atab-login').classList.toggle('active', tab==='login');
+  document.getElementById('atab-signup').classList.toggle('active', tab==='signup');
+  document.getElementById('aform-login').classList.toggle('active', tab==='login');
+  document.getElementById('aform-signup').classList.toggle('active', tab==='signup');
+}
+
+function setMsg(id, msg, type) {
+  var el = document.getElementById(id);
+  el.textContent = msg;
+  el.className = 'auth-msg ' + type;
+}
+
+function doLogin() {
+  var em = document.getElementById('li-email').value.trim();
+  var pw = document.getElementById('li-pass').value;
+  if (!em||!pw) { setMsg('li-msg','Please fill in all fields.','err'); return; }
+  setMsg('li-msg','Logging in...','ok');
+  sb.auth.signInWithPassword({email:em,password:pw}).then(function(r){
+    if (r.error) { setMsg('li-msg', r.error.message, 'err'); }
+    else { CU = r.data.user; afterLogin(); }
+  });
+}
+
+function doSignup() {
+  var nm = document.getElementById('su-name').value.trim();
+  var em = document.getElementById('su-email').value.trim();
+  var pw = document.getElementById('su-pass').value;
+  var cf = document.getElementById('su-conf').value;
+  if (!nm||!em||!pw||!cf) { setMsg('su-msg','Please fill in all fields.','err'); return; }
+  if (pw!==cf) { setMsg('su-msg','Passwords do not match.','err'); return; }
+  if (pw.length<6) { setMsg('su-msg','Password must be at least 6 characters.','err'); return; }
+  setMsg('su-msg','Creating account...','ok');
+  sb.auth.signUp({email:em,password:pw,options:{data:{full_name:nm}}}).then(function(r){
+    if (r.error) { setMsg('su-msg', r.error.message, 'err'); }
+    else { CU = r.data.user; setMsg('su-msg','Account created!','ok'); setTimeout(afterLogin,800); }
+  });
+}
+
+function doForgotPw() {
+  var em = document.getElementById('li-email').value.trim();
+  if (!em) { setMsg('li-msg','Enter your email address first.','err'); return; }
+  sb.auth.resetPasswordForEmail(em).then(function(r){
+    if (r.error) setMsg('li-msg',r.error.message,'err');
+    else setMsg('li-msg','Reset email sent — check your inbox.','ok');
+  });
+}
+
+function doLogout() {
+  sb.auth.signOut().then(function(){ CU=null; show('auth'); });
+}
+
+function afterLogin() {
+  var meta = (CU && CU.user_metadata) || {};
+  var name = meta.full_name || (CU && CU.email) || 'Champion';
+  var first = name.split(' ')[0];
+  document.getElementById('dash-name').textContent = first;
+  var q = QUOTES[Math.floor(Math.random()*QUOTES.length)];
+  document.getElementById('dash-quote-text').textContent = '"' + q.text + '"';
+  document.getElementById('dash-quote-auth').textContent = '— ' + q.by;
+  loadProgress(function() { show('dashboard'); });
+}
+
+/* ═══════════════════════════════════════════
+   PROGRESS LOADING
+═══════════════════════════════════════════ */
+function loadProgress(cb) {
+  if (!CU) { if(cb) cb(); return; }
+  sb.from('student_progress').select('*').eq('user_id',CU.id).then(function(r){
+    studiedMap = {}; practiceMap = {};
+    if (r.data) {
+      for (var i=0;i<r.data.length;i++) {
+        var row = r.data[i];
+        if (row.studied) studiedMap[row.topic_id] = true;
+        if (row.practice_score !== null && row.practice_score !== undefined)
+          practiceMap[row.topic_id] = row.practice_score;
+      }
+    }
+    document.getElementById('st-studied').textContent = Object.keys(studiedMap).length;
+    document.getElementById('st-practice').textContent = Object.keys(practiceMap).length;
+    sb.from('exam_results').select('*').eq('user_id',CU.id).order('created_at',{ascending:false}).limit(20).then(function(er){
+      if (er.data && er.data.length>0) {
+        document.getElementById('st-exam').textContent = er.data[0].score+'/35';
+        var best=0;
+        for (var i=0;i<er.data.length;i++) { var p=er.data[i].percentage||0; if(p>best) best=p; }
+        document.getElementById('st-best').textContent = best+'%';
+      } else {
+        document.getElementById('st-exam').textContent = '—';
+        document.getElementById('st-best').textContent = '—';
+      }
+      if (cb) cb();
+    });
+  });
+}
+
+/* ═══════════════════════════════════════════
+   STUDY GRID
+═══════════════════════════════════════════ */
+function buildStudyGrid() {
+  var grid = document.getElementById('study-grid');
+  grid.innerHTML = '';
+  for (var i=0;i<TOPICS.length;i++) {
+    var t = TOPICS[i];
+    var done = studiedMap[t.id] ? true : false;
+    var card = document.createElement('div');
+    card.className = 'topic-card';
+    card.innerHTML =
+      '<span class="tc-num">'+t.num+'</span>'+
+      '<div class="tc-info">'+
+        '<div class="tc-name">'+t.title+'</div>'+
+        '<div class="tc-meta">17 MCQs &nbsp;·&nbsp; 5 Key Points &nbsp;·&nbsp; 2 Mnemonics &nbsp;·&nbsp; 5 Tricks</div>'+
+      '</div>'+
+      (done ? '<span class="tc-badge">✓ STUDIED</span>' : '');
+    card.onclick = (function(idx){ return function(){ openTopic(idx); }; })(i);
+    grid.appendChild(card);
+  }
+}
+
+/* ═══════════════════════════════════════════
+   TOPIC STUDY PAGE
+═══════════════════════════════════════════ */
+function openTopic(idx) {
+  currentTopicIdx = idx;
+  var t = TOPICS[idx];
+  document.getElementById('ts-eyebrow').textContent = 'TOPIC '+t.num+' OF 12 — CHM 101';
+  document.getElementById('ts-title').textContent = t.title;
+
+  renderKP(t);
+  renderMistakes(t);
+  renderMnemonics(t);
+  renderTricks(t);
+  switchStudyTab('kp');
+
+  var done = studiedMap[t.id] ? true : false;
+  var btn = document.getElementById('btn-studied');
+  if (done) { btn.textContent='✓ Studied!'; btn.className='btn-mark-studied done'; }
+  else      { btn.textContent='✓ Mark as Studied'; btn.className='btn-mark-studied'; }
+
+  document.getElementById('btn-prev').className = idx>0 ? 'btn-nav-topic' : 'btn-nav-topic hidden';
+  document.getElementById('btn-next').className = idx<TOPICS.length-1 ? 'btn-nav-topic' : 'btn-nav-topic hidden';
+
+  show('topic');
+}
+
+function switchStudyTab(tab) {
+  var tabs = ['kp','mistakes','mnemonics','tricks'];
+  for (var i=0;i<tabs.length;i++) {
+    document.getElementById('stb-'+tabs[i]).classList.toggle('active', tabs[i]===tab);
+    document.getElementById('tp-'+tabs[i]).classList.toggle('active', tabs[i]===tab);
+  }
+}
+
+function renderKP(t) {
+  var el = document.getElementById('tp-kp');
+  var h = '<div class="tab-panel-title">🔑 Key Points</div><div class="kp-stack">';
+  for (var i=0;i<t.keypoints.length;i++) {
+    h += '<div class="kp-card"><span class="kp-n">'+(i+1)+'</span><p class="kp-text">'+t.keypoints[i]+'</p></div>';
+  }
+  el.innerHTML = h + '</div>';
+}
+
+function renderMistakes(t) {
+  var el = document.getElementById('tp-mistakes');
+  var h = '<div class="tab-panel-title">⚠️ Common Student Mistakes</div><div class="mistake-stack">';
+  for (var i=0;i<t.mistakes.length;i++) {
+    h += '<div class="mistake-card"><span class="mistake-x">✗</span><p class="mistake-text">'+t.mistakes[i]+'</p></div>';
+  }
+  el.innerHTML = h + '</div>';
+}
+
+function renderMnemonics(t) {
+  var el = document.getElementById('tp-mnemonics');
+  var h = '<div class="tab-panel-title">🧠 Mnemonics</div><div class="mnemonic-stack">';
+  for (var i=0;i<t.mnemonics.length;i++) {
+    var m = t.mnemonics[i];
+    h += '<div class="mnemonic-card">'+
+      '<div class="mnemonic-card-header"><span>🧠</span><span class="mnemonic-card-title">'+m.title+'</span></div>'+
+      '<div class="mnemonic-lines">';
+    for (var j=0;j<m.lines.length;j++) {
+      var parts = m.lines[j].split(' — ');
+      h += '<div class="mnemonic-line"><span class="mnemonic-line-key">'+parts[0]+'</span>'+(parts.length>1?' — '+parts.slice(1).join(' — '):'')+'</div>';
+    }
+    h += '</div><div class="mnemonic-note">'+m.note+'</div></div>';
+  }
+  el.innerHTML = h + '</div>';
+}
+
+function renderTricks(t) {
+  var el = document.getElementById('tp-tricks');
+  var h = '<div class="tab-panel-title">🎯 Exam Tricks &amp; Insider Strategies</div><div class="trick-stack">';
+  for (var i=0;i<t.tricks.length;i++) {
+    h += '<div class="trick-card"><span class="trick-n">'+(i+1)+'</span><p class="trick-text">'+t.tricks[i]+'</p></div>';
+  }
+  el.innerHTML = h + '</div>';
+}
+
+function navTopic(dir) {
+  var n = currentTopicIdx + dir;
+  if (n>=0 && n<TOPICS.length) openTopic(n);
+}
+
+function markStudied() {
+  if (!CU) return;
+  var t = TOPICS[currentTopicIdx];
+  studiedMap[t.id] = true;
+  var btn = document.getElementById('btn-studied');
+  btn.textContent = '✓ Studied!';
+  btn.className = 'btn-mark-studied done';
+  sb.from('student_progress').upsert({
+    user_id:CU.id, topic_id:t.id, topic_title:t.title,
+    studied:true, updated_at:new Date().toISOString()
+  },{onConflict:'user_id,topic_id'}).then(function(){
+    toast('Topic marked as studied ✓');
+    document.getElementById('st-studied').textContent = Object.keys(studiedMap).length;
+    buildStudyGrid();
+  });
+}
+
+/* ═══════════════════════════════════════════
+   PRACTICE GRID
+═══════════════════════════════════════════ */
+function buildPracticeGrid() {
+  var grid = document.getElementById('practice-grid');
+  grid.innerHTML = '';
+  for (var i=0;i<TOPICS.length;i++) {
+    var t = TOPICS[i];
+    var sc = practiceMap[t.id];
+    var card = document.createElement('div');
+    card.className = 'topic-card';
+    card.innerHTML =
+      '<span class="tc-num">'+t.num+'</span>'+
+      '<div class="tc-info">'+
+        '<div class="tc-name">'+t.title+'</div>'+
+        '<div class="tc-meta">'+t.mcqs.length+' questions</div>'+
+      '</div>'+
+      (sc!==undefined ? '<span class="tc-score-badge">'+sc+'/17</span>' : '');
+    card.onclick = (function(idx){ return function(){ startPractice(idx); }; })(i);
+    grid.appendChild(card);
+  }
+}
+
+/* ═══════════════════════════════════════════
+   PRACTICE SESSION
+═══════════════════════════════════════════ */
+function startPractice(idx) {
+  PS.topicIdx = idx;
+  PS.qs = shuffle(TOPICS[idx].mcqs.slice());
+  PS.qi = 0; PS.score = 0; PS.done = false;
+  document.getElementById('ps-topbar-sub').textContent = TOPICS[idx].title;
+  document.getElementById('ps-q-area').style.display = 'block';
+  document.getElementById('ps-summary-area').style.display = 'none';
+  renderPQ();
+  show('practice-session');
+}
+
+function renderPQ() {
+  var q = PS.qs[PS.qi];
+  var total = PS.qs.length;
+  var pct = Math.round((PS.qi/total)*100);
+  var letters = ['A','B','C','D'];
+  var opts = '';
+  for (var i=0;i<q.opts.length;i++) {
+    opts += '<button class="q-opt" id="pqo-'+i+'" onclick="answerPQ('+i+')">'+
+      '<span class="opt-ltr">'+letters[i]+'</span>'+q.opts[i]+'</button>';
+  }
+  document.getElementById('ps-q-area').innerHTML =
+    '<div class="practice-session-wrap">'+
+    '<div class="q-header">'+
+      '<span class="q-counter-text">QUESTION '+(PS.qi+1)+' / '+total+'</span>'+
+      '<span class="q-score-text">Score: '+PS.score+'</span>'+
+    '</div>'+
+    '<div class="q-progress-bar"><div class="q-progress-fill" style="width:'+pct+'%"></div></div>'+
+    '<div class="q-card">'+
+      '<div class="q-card-header">'+
+        '<div class="q-num-label">QUESTION '+(PS.qi+1)+' OF '+total+'</div>'+
+        '<div class="q-text">'+q.q+'</div>'+
+      '</div>'+
+      '<div class="q-options">'+opts+'</div>'+
+      '<div class="q-feedback" id="pq-fb"></div>'+
+      '<button class="btn-q-next" id="pq-next" onclick="nextPQ()">'+
+        (PS.qi<total-1?'Next Question →':'See My Results →')+'</button>'+
+    '</div></div>';
+}
+
+function answerPQ(chosen) {
+  var q = PS.qs[PS.qi];
+  var letters = ['A','B','C','D'];
+  var correct = chosen===q.ans;
+  if (correct) PS.score++;
+  var btns = document.querySelectorAll('.q-opt');
+  for (var i=0;i<btns.length;i++) btns[i].disabled = true;
+  document.getElementById('pqo-'+chosen).classList.add(correct?'correct':'wrong');
+  if (!correct) document.getElementById('pqo-'+q.ans).classList.add('correct');
+  var fb = document.getElementById('pq-fb');
+  fb.className = 'q-feedback show ' + (correct?'correct-fb':'wrong-fb');
+  fb.innerHTML =
+    '<div class="q-fb-verdict">'+(correct?'✓ Correct! Well done, champion.':'✗ Wrong. Correct answer is '+letters[q.ans]+'.')+'</div>'+
+    '<div class="q-fb-exp">'+q.exp+'</div>';
+  document.getElementById('pq-next').className = 'btn-q-next show';
+}
+
+function nextPQ() {
+  PS.qi++;
+  if (PS.qi>=PS.qs.length) showPQSummary();
+  else renderPQ();
+}
+
+function showPQSummary() {
+  var sc = PS.score, total = PS.qs.length;
+  var pct = Math.round((sc/total)*100);
+  var badge, bclass;
+  if (sc>=14) { badge='🏆 ZENITH CHAMPION'; bclass='badge-champ'; }
+  else if (sc>=9) { badge='👍 GOOD WORK'; bclass='badge-good'; }
+  else { badge='💪 KEEP PUSHING'; bclass='badge-push'; }
+  document.getElementById('ps-q-area').style.display='none';
+  document.getElementById('ps-summary-area').style.display='block';
+  document.getElementById('ps-summary-area').innerHTML =
+    '<div class="summary-wrap">'+
+    '<div class="summary-score-card">'+
+      '<div class="summary-big-num" id="sum-num">'+sc+'</div>'+
+      '<div class="summary-of">out of '+total+' · '+pct+'% correct</div>'+
+      '<span class="summary-badge '+bclass+'">'+badge+'</span>'+
+    '</div>'+
+    '<div class="summary-btn-row">'+
+      '<button class="btn-outline" onclick="startPractice('+PS.topicIdx+')">↺ Try Again</button>'+
+      '<button class="btn-primary-full" onclick="gotoPractice()">← All Topics</button>'+
+    '</div></div>';
+  savePracticeResult(sc);
+}
+
+function savePracticeResult(sc) {
+  if (!CU) return;
+  var t = TOPICS[PS.topicIdx];
+  practiceMap[t.id] = sc;
+  sb.from('student_progress').upsert({
+    user_id:CU.id, topic_id:t.id, topic_title:t.title,
+    practice_score:sc, updated_at:new Date().toISOString()
+  },{onConflict:'user_id,topic_id'}).then(function(){
+    document.getElementById('st-practice').textContent = Object.keys(practiceMap).length;
+    buildPracticeGrid();
+  });
+}
+
+/* ═══════════════════════════════════════════
+   CBT
+═══════════════════════════════════════════ */
+function pickTime(m) {
+  selectedTime = m;
+  var ids = ['tt-15','tt-30','tt-35'];
+  for (var i=0;i<ids.length;i++) document.getElementById(ids[i]).classList.remove('selected');
+  document.getElementById('tt-'+m).classList.add('selected');
+}
+
+function launchCBT() {
+  var pool = [];
+  for (var i=0;i<TOPICS.length;i++) {
+    for (var j=0;j<TOPICS[i].mcqs.length;j++) {
+      pool.push({q:TOPICS[i].mcqs[j], ti:i, tt:TOPICS[i].title});
+    }
+  }
+  pool = shuffle(pool);
+  CBT.qs = pool.slice(0,35);
+  CBT.qi = 0;
+  CBT.answers = [];
+  for (var k=0;k<35;k++) CBT.answers.push(-1);
+  CBT.timeLimit = selectedTime;
+  CBT.left = selectedTime * 60;
+  if (CBT.timer) clearInterval(CBT.timer);
+  renderCBTQ();
+  CBT.timer = setInterval(tickCBT, 1000);
+  show('cbt-active');
+}
+
+function renderCBTQ() {
+  var idx = CBT.qi;
+  var item = CBT.qs[idx];
+  var q = item.q;
+  var pct = Math.round((idx/CBT.qs.length)*100);
+  document.getElementById('cbt-q-ind').textContent = 'Q '+(idx+1)+' / '+CBT.qs.length;
+  document.getElementById('cbt-q-eyebrow').textContent = 'QUESTION '+(idx+1)+' OF '+CBT.qs.length+' — '+item.tt.toUpperCase();
+  document.getElementById('cbt-q-text').textContent = q.q;
+  document.getElementById('cbt-prog-fill').style.width = pct+'%';
+
+  var letters = ['A','B','C','D'];
+  var html='';
+  for (var i=0;i<q.opts.length;i++) {
+    var sel = CBT.answers[idx]===i ? ' selected':'';
+    html += '<button class="cbt-opt'+sel+'" id="co-'+i+'" onclick="selectCBTOpt('+i+')">'+
+      '<span class="opt-ltr">'+letters[i]+'</span>'+q.opts[i]+'</button>';
+  }
+  document.getElementById('cbt-opts').innerHTML = html;
+
+  var isLast = idx >= CBT.qs.length-1;
+  var nextBtn = document.getElementById('cbt-next-btn');
+  nextBtn.textContent = isLast ? 'Submit Exam →' : 'Next Question →';
+  nextBtn.onclick = isLast ? submitCBT : cbtNext;
+}
+
+function selectCBTOpt(i) {
+  CBT.answers[CBT.qi] = i;
+  var btns = document.querySelectorAll('.cbt-opt');
+  for (var j=0;j<btns.length;j++) btns[j].classList.remove('selected');
+  document.getElementById('co-'+i).classList.add('selected');
+}
+
+function cbtNext() {
+  if (CBT.qi < CBT.qs.length-1) { CBT.qi++; renderCBTQ(); }
+  else submitCBT();
+}
+
+function tickCBT() {
+  CBT.left--;
+  var m = Math.floor(CBT.left/60);
+  var s = CBT.left%60;
+  var disp = (m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+  var el = document.getElementById('cbt-timer');
+  if (el) {
+    el.textContent = disp;
+    if      (CBT.left<=120) el.className='cbt-timer-display crit';
+    else if (CBT.left<=CBT.timeLimit*20) el.className='cbt-timer-display warn';
+    else el.className='cbt-timer-display';
+  }
+  if (CBT.left<=0) submitCBT();
+}
+
+function submitCBT() {
+  if (CBT.timer) { clearInterval(CBT.timer); CBT.timer=null; }
+  var score=0;
+  var breakdown={};
+  for (var i=0;i<TOPICS.length;i++) {
+    breakdown[TOPICS[i].id]={title:TOPICS[i].title, c:0, t:0};
+  }
+  for (var i=0;i<CBT.qs.length;i++) {
+    var item=CBT.qs[i];
+    var tid=TOPICS[item.ti].id;
+    breakdown[tid].t++;
+    if (CBT.answers[i]===item.q.ans) { score++; breakdown[tid].c++; }
+  }
+  var used = CBT.timeLimit*60-CBT.left;
+  var um=Math.floor(used/60), us=used%60;
+  var timeStr=um+'m '+(us<10?'0':'')+us+'s';
+  var pct=Math.round((score/35)*100);
+  var grade, gclass;
+  if (score>=30)      { grade='🏆 ZENITH CHAMPION';    gclass='grade-champ'; }
+  else if (score>=25) { grade='⭐ GOOD PERFORMANCE';    gclass='grade-good'; }
+  else if (score>=18) { grade='📊 AVERAGE PERFORMANCE'; gclass='grade-avg'; }
+  else                { grade='📚 NEEDS MORE STUDY';    gclass='grade-study'; }
+
+  var rows='';
+  for (var key in breakdown) {
+    var bd=breakdown[key];
+    if (!bd.t) continue;
+    var bpct=Math.round((bd.c/bd.t)*100);
+    rows+='<tr>'+
+      '<td style="color:var(--text-1)">'+bd.title+'</td>'+
+      '<td class="bd-correct">'+bd.c+'</td>'+
+      '<td class="bd-wrong">'+(bd.t-bd.c)+'</td>'+
+      '<td style="color:var(--text-3)">'+bd.t+'</td>'+
+      '<td><div class="bd-mini-bar"><div class="bd-mini-fill" style="width:'+bpct+'%"></div></div></td>'+
+    '</tr>';
+  }
+
+  document.getElementById('results-body').innerHTML =
+    '<div class="result-hero-card">'+
+      '<div class="result-hero-top">'+
+        '<div class="result-big-score" id="res-num">0</div>'+
+        '<div class="result-of-text">out of 35 questions</div>'+
+        '<div class="result-pct">'+pct+'%</div>'+
+        '<span class="result-grade '+gclass+'">'+grade+'</span>'+
+      '</div>'+
+      '<div class="result-meta-row">'+
+        '<div class="result-meta-chip">Score: <strong>'+score+'/35</strong></div>'+
+        '<div class="result-meta-chip">Percentage: <strong>'+pct+'%</strong></div>'+
+        '<div class="result-meta-chip">Time Used: <strong>'+timeStr+'</strong></div>'+
+        '<div class="result-meta-chip">Questions: <strong>35</strong></div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="breakdown-wrap">'+
+      '<div class="breakdown-header"><span class="breakdown-title">📊 Topic Breakdown</span></div>'+
+      '<div class="breakdown-table-wrap">'+
+        '<table class="bd-table">'+
+          '<thead><tr><th>Topic</th><th>✓ Correct</th><th>✗ Wrong</th><th>Qs</th><th>Progress</th></tr></thead>'+
+          '<tbody>'+rows+'</tbody>'+
+        '</table>'+
+      '</div>'+
+    '</div>'+
+    '<div class="result-btn-row">'+
+      '<button class="btn-outline" onclick="gotoCBTPre()">↺ Retake Exam</button>'+
+      '<button class="btn-primary-full" onclick="gotoDash()">🏠 Dashboard</button>'+
+    '</div>';
+
+  show('cbt-results');
+  setTimeout(function(){ countUp('res-num', score, 1000); }, 400);
+  saveCBTResult(score, pct, timeStr);
+}
+
+function saveCBTResult(score, pct, timeStr) {
+  if (!CU) return;
+  sb.from('exam_results').insert({
+    user_id:CU.id, score:score, total:35, percentage:pct,
+    time_used:timeStr, created_at:new Date().toISOString()
+  }).then(function(){ loadProgress(function(){}); });
+}
+
+/* ═══════════════════════════════════════════
+   UTILITIES
+═══════════════════════════════════════════ */
+function shuffle(arr) {
+  var a=arr.slice();
+  for (var i=a.length-1;i>0;i--) {
+    var j=Math.floor(Math.random()*(i+1));
+    var t=a[i]; a[i]=a[j]; a[j]=t;
+  }
+  return a;
+}
+
+function countUp(id, target, dur) {
+  var el=document.getElementById(id);
+  if (!el) return;
+  var start=0, step=target/(dur/16);
+  var cur=0;
+  var iv=setInterval(function(){
+    cur+=step;
+    if (cur>=target) { cur=target; clearInterval(iv); }
+    el.textContent=Math.floor(cur);
+  },16);
+}
+
+/* ═══════════════════════════════════════════
+   BOOT
+═══════════════════════════════════════════ */
+window.addEventListener('load', function(){
+  sb.auth.getSession().then(function(r){
+    if (r.data && r.data.session && r.data.session.user) {
+      CU = r.data.session.user;
+      afterLogin();
+    } else {
+      show('auth');
+    }
+  });
+  sb.auth.onAuthStateChange(function(evt, session){
+    if (evt==='SIGNED_OUT' || !session) { CU=null; show('auth'); }
+  });
+});
+</script>
+</body>
+</html>
